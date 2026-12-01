@@ -1,7 +1,8 @@
 import createDebugLogger from 'debug';
 
-import {getRecordType} from '../record-utils.js';
-import {RECORD_TYPES} from '../../constants.js';
+import { RECORD_TYPES } from '../../constants.js';
+
+import { getRecordType } from '../record-utils.js';
 
 import FilterError from '../../errors/FilterError.js';
 
@@ -18,26 +19,34 @@ import FilterError from '../../errors/FilterError.js';
 export default function (valueInterface, settings, commonErrorPayload) {
   const debug = createDebugLogger('@natlibfi/melinda-record-import/transformer-onix:transform:filters:product-form');
 
-  const {allowRecordTypes} = settings;
-  const configurationIsNotValid = !allowRecordTypes || !Array.isArray(allowRecordTypes) || allowRecordTypes.length === 0;
+  const { allowRecordTypes } = settings;
+  const configurationIsNotValid =
+    !allowRecordTypes || !Array.isArray(allowRecordTypes) || allowRecordTypes.length === 0;
 
   if (configurationIsNotValid) {
     debug(`allowRecordTypes: ${allowRecordTypes}`);
-    throw new Error('Required configuration for product-form filter is not valid: allowRecordTypes setting is not an array of valid string values.');
+    throw new Error(
+      'Required configuration for product-form filter is not valid: allowRecordTypes setting is not an array of valid string values.',
+    );
   }
 
   const validRecordTypes = Object.values(RECORD_TYPES);
-  const configurationValuesNotValid = allowRecordTypes.some(recordType => !validRecordTypes.includes(recordType));
+  const configurationValuesNotValid = allowRecordTypes.some((recordType) => !validRecordTypes.includes(recordType));
 
   if (configurationValuesNotValid) {
     debug(`allowRecordTypes: ${allowRecordTypes}`);
-    throw new Error(`Configuration values for product-form filter are not valid. Requested: ${JSON.stringify(allowRecordTypes)}, Available: ${JSON.stringify(validRecordTypes)}.`);
+    throw new Error(
+      `Configuration values for product-form filter are not valid. Requested: ${JSON.stringify(allowRecordTypes)}, Available: ${JSON.stringify(validRecordTypes)}.`,
+    );
   }
 
   const recordType = getRecordType(valueInterface);
   if (!recordType) {
     const productForm = valueInterface.getValue('DescriptiveDetail', 'ProductForm');
-    throw new FilterError(commonErrorPayload, `[product-form-filter] Record type could not be determined for product form value of "${productForm}"`);
+    throw new FilterError(
+      commonErrorPayload,
+      `[product-form-filter] Record type could not be determined for product form value of "${productForm}"`,
+    );
   }
 
   const recordTypeIsValid = allowRecordTypes.includes(recordType);
@@ -46,5 +55,8 @@ export default function (valueInterface, settings, commonErrorPayload) {
     return true;
   }
 
-  throw new FilterError(commonErrorPayload, `[product-form-filter] Record type (${recordType}) is not in allowed record types (${JSON.stringify(allowRecordTypes)})`);
+  throw new FilterError(
+    commonErrorPayload,
+    `[product-form-filter] Record type (${recordType}) is not in allowed record types (${JSON.stringify(allowRecordTypes)})`,
+  );
 }

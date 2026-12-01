@@ -1,6 +1,6 @@
-import {getAllValuesInContext, getFirstValueInContext} from '../../../utils/data-utils.js';
-import {filterByFirstValue, getImprintNames, getPublisherNames, validateAndParseIsbn} from '../../product-utils.js';
-import {getContributors, translateContributorRoleCode} from '../../record-utils.js';
+import { getAllValuesInContext, getFirstValueInContext } from '../../../utils/data-utils.js';
+import { filterByFirstValue, getImprintNames, getPublisherNames, validateAndParseIsbn } from '../../product-utils.js';
+import { getContributors, translateContributorRoleCode } from '../../record-utils.js';
 
 /**
  * Generates 700 field for print and electronical records.
@@ -9,23 +9,23 @@ import {getContributors, translateContributorRoleCode} from '../../record-utils.
  * @returns {import('../../../types.js').DataField[]} Array containing field 700
  */
 export function generate700Common(_onixConversionConfiguration, valueInterface) {
-  const {contributors} = getContributors(valueInterface);
-  const personContributors = contributors.filter(contributor => typeof contributor.personNameInverted === 'string');
+  const { contributors } = getContributors(valueInterface);
+  const personContributors = contributors.filter((contributor) => typeof contributor.personNameInverted === 'string');
 
   if (personContributors.length === 0) {
     return [];
   }
 
-  return personContributors.map(contributor => {
-    const {personName, personNameInverted, roleCodes} = contributor;
+  return personContributors.map((contributor) => {
+    const { personName, personNameInverted, roleCodes } = contributor;
     const nameInversionIsTrue = personNameInverted.includes(',') && personName !== personNameInverted;
 
-    const roles = roleCodes.map(translateContributorRoleCode).filter(v => v !== null);
+    const roles = roleCodes.map(translateContributorRoleCode).filter((v) => v !== null);
     const roleSubfields = roles.map((role, idx) => {
       const isLastEntry = idx === roles.length - 1;
       const punctuation = isLastEntry ? '.' : ',';
 
-      return {code: 'e', value: `${role}${punctuation}`};
+      return { code: 'e', value: `${role}${punctuation}` };
     });
 
     const subfieldAPunctuation = roleSubfields.length > 0 ? ',' : '.';
@@ -33,10 +33,7 @@ export function generate700Common(_onixConversionConfiguration, valueInterface) 
     return {
       tag: '700',
       ind1: nameInversionIsTrue ? '1' : '0',
-      subfields: [
-        {code: 'a', value: `${personNameInverted}${subfieldAPunctuation}`},
-        ...roleSubfields
-      ]
+      subfields: [{ code: 'a', value: `${personNameInverted}${subfieldAPunctuation}` }, ...roleSubfields],
     };
   });
 }
@@ -48,32 +45,32 @@ export function generate700Common(_onixConversionConfiguration, valueInterface) 
  * @returns {import('../../../types.js').DataField[]} Array containing field 710
  */
 export function generate710Common(_onixConversionConfiguration, valueInterface) {
-  const {contributors} = getContributors(valueInterface);
+  const { contributors } = getContributors(valueInterface);
 
   // Prioritize imprint information over publisher information
   // For fields with $e containing publisher role
   const imprintValues = getImprintNames(valueInterface);
   const publisherValues = getPublisherNames(valueInterface);
   const publisherFieldValues = imprintValues.length > 0 ? imprintValues : publisherValues;
-  const publisherFields = publisherFieldValues.map(publisherFieldValue => ({
+  const publisherFields = publisherFieldValues.map((publisherFieldValue) => ({
     tag: '710',
     ind1: '2',
     subfields: [
-      {code: 'a', value: `${publisherFieldValue},`},
-      {code: 'e', value: 'kustantaja.'}
-    ]
+      { code: 'a', value: `${publisherFieldValue},` },
+      { code: 'e', value: 'kustantaja.' },
+    ],
   }));
 
-  const corporateContributors = contributors.filter(contributor => typeof contributor.corporateName === 'string');
-  const corporateContributorFields = corporateContributors.map(contributor => {
-    const {corporateName, roleCodes} = contributor;
+  const corporateContributors = contributors.filter((contributor) => typeof contributor.corporateName === 'string');
+  const corporateContributorFields = corporateContributors.map((contributor) => {
+    const { corporateName, roleCodes } = contributor;
 
-    const roles = roleCodes.map(translateContributorRoleCode).filter(v => v !== null);
+    const roles = roleCodes.map(translateContributorRoleCode).filter((v) => v !== null);
     const roleSubfields = roles.map((role, idx) => {
       const isLastEntry = idx === roles.length - 1;
       const punctuation = isLastEntry ? '.' : ',';
 
-      return {code: 'e', value: `${role}${punctuation}`};
+      return { code: 'e', value: `${role}${punctuation}` };
     });
 
     const subfieldAPunctuation = roleSubfields.length > 0 ? ',' : '.';
@@ -81,10 +78,7 @@ export function generate710Common(_onixConversionConfiguration, valueInterface) 
     return {
       tag: '710',
       ind1: '2',
-      subfields: [
-        {code: 'a', value: `${corporateName}${subfieldAPunctuation}`},
-        ...roleSubfields
-      ]
+      subfields: [{ code: 'a', value: `${corporateName}${subfieldAPunctuation}` }, ...roleSubfields],
     };
   });
 
@@ -114,7 +108,9 @@ export function generate776Common(_onixConversionConfiguration, valueInterface) 
   */
   const allowedProductIdentifierTypes = ['03', '15'];
 
-  const relatedProducts = valueInterface.getValues('RelatedMaterial', 'RelatedProduct').filter(relatedProduct => filterByFirstValue(relatedProduct, 'ProductRelationCode', ['06']));
+  const relatedProducts = valueInterface
+    .getValues('RelatedMaterial', 'RelatedProduct')
+    .filter((relatedProduct) => filterByFirstValue(relatedProduct, 'ProductRelationCode', ['06']));
 
   // Iterates over related products
   const relatedProductIsbnValues = relatedProducts.reduce((prev, next) => {
@@ -141,13 +137,14 @@ export function generate776Common(_onixConversionConfiguration, valueInterface) 
     return prev.concat(isbnIdentifiers);
   }, []);
 
-  const deduplicatedIsbnValues = relatedProductIsbnValues.reduce((prev, next) => prev.includes(next) ? prev : [...prev, next], []);
+  const deduplicatedIsbnValues = relatedProductIsbnValues.reduce(
+    (prev, next) => (prev.includes(next) ? prev : [...prev, next]),
+    [],
+  );
 
-  return deduplicatedIsbnValues.map(isbn => ({
+  return deduplicatedIsbnValues.map((isbn) => ({
     tag: '776',
     ind1: '0',
-    subfields: [
-      {code: 'z', value: isbn}
-    ]
+    subfields: [{ code: 'z', value: isbn }],
   }));
 }

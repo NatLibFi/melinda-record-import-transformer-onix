@@ -5,7 +5,7 @@
  * @returns {import('../../../types.js').DataField[]} Array containing field fSID
  */
 export function generateSIDCommon(onixConversionConfiguration, valueInterface) {
-  const {isLegalDeposit, systemIdentifier} = onixConversionConfiguration;
+  const { isLegalDeposit, systemIdentifier } = onixConversionConfiguration;
   const recordReference = valueInterface.getValue('Product', 'RecordReference');
 
   // Note: field is not generated legal deposit material
@@ -17,10 +17,10 @@ export function generateSIDCommon(onixConversionConfiguration, valueInterface) {
     {
       tag: 'SID',
       subfields: [
-        {code: 'c', value: recordReference},
-        {code: 'b', value: systemIdentifier}
-      ]
-    }
+        { code: 'c', value: recordReference },
+        { code: 'b', value: systemIdentifier },
+      ],
+    },
   ];
 }
 
@@ -35,7 +35,7 @@ export function generateLOWCommon(_onixConversionConfiguration, _valueInterface)
   return [
     {
       tag: 'LOW',
-      subfields: [{code: 'a', value: 'FIKKA'}]
-    }
+      subfields: [{ code: 'a', value: 'FIKKA' }],
+    },
   ];
 }

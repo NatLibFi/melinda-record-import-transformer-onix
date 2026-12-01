@@ -1,13 +1,11 @@
-/* eslint-disable max-lines */
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
 
-import {createValueInterface} from '../utils/data-utils.js';
-import {readProduct} from '../utils/test-utils.js';
-
+import { createValueInterface } from '../utils/data-utils.js';
+import { readProduct } from '../utils/test-utils.js';
 import {
   createCommonErrorPayload,
   detectTitleLanguage,
@@ -35,7 +33,7 @@ import {
   isProductAbandoned,
   isSimplifiedLanguageEdition,
   isText,
-  isTranslation
+  isTranslation,
 } from './product-utils.js';
 
 const testFixtureRootPath = [import.meta.dirname, '..', '..', 'test-fixtures', 'transform', 'product-utils'];
@@ -78,14 +76,14 @@ function getProductDataSourceTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -106,14 +104,14 @@ function createCommonErrorPayloadTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -134,14 +132,14 @@ function filterByFirstValueTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError, attributeName, acceptedValues}) {
+  async function callback({ getFixture, expectedValue, expectedError, attributeName, acceptedValues }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     // Note: using ProductIdentifier entry as static source object for these tests
@@ -165,14 +163,14 @@ function isDownloadableMp3Tests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -193,14 +191,14 @@ function isEpubTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -221,14 +219,14 @@ function isPdfTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -249,14 +247,14 @@ function isTextTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -277,14 +275,14 @@ function isOnlineTextTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -305,14 +303,14 @@ function isPrintTextTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -333,14 +331,14 @@ function isAudioTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -361,14 +359,14 @@ function isComicTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -389,14 +387,14 @@ function getIsbnTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -417,14 +415,14 @@ function getIsmnTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -445,14 +443,14 @@ function getGTINTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -473,14 +471,14 @@ function getPublishingDatesTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -501,14 +499,14 @@ function detectTitleLanguageTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -529,14 +527,14 @@ function hasIllustrationsTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -557,14 +555,14 @@ function getOnlineTextFormatTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -585,14 +583,14 @@ function isSimplifiedLanguageEditionTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -613,14 +611,14 @@ function getExtentInformationTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -641,14 +639,14 @@ function getProductTitleLanguageTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -669,14 +667,14 @@ function isTranslationTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -697,14 +695,14 @@ function getPublisherNamesTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -725,14 +723,14 @@ function getImprintNamesTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -753,14 +751,14 @@ function getCollectionInformationTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -781,14 +779,14 @@ function isProductAbandonedTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -809,14 +807,14 @@ function getYsoSubjectsTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {

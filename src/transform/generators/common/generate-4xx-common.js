@@ -1,4 +1,4 @@
-import {getCollectionInformation} from '../../product-utils.js';
+import { getCollectionInformation } from '../../product-utils.js';
 
 /**
  * Generates 490 field for print and electronical records if collection information is found.
@@ -16,14 +16,8 @@ export function generate490Common(_onixConversionConfiguration, valueInterface) 
   */
 
   const collectionsInformation = getCollectionInformation(valueInterface);
-  const fields = collectionsInformation.map(collectionInformation => {
-    const {
-      type,
-      title,
-      partNumber,
-      issnIdentifiers,
-      sequenceNumbers,
-    } = collectionInformation;
+  const fields = collectionsInformation.map((collectionInformation) => {
+    const { type, title, partNumber, issnIdentifiers, sequenceNumbers } = collectionInformation;
 
     const hasSequence = sequenceNumbers.length > 0;
     const hasPartNumber = Boolean(partNumber);
@@ -31,13 +25,16 @@ export function generate490Common(_onixConversionConfiguration, valueInterface) 
     const subfieldAPunctuation = hasSequence || hasPartNumber ? ' ;' : '';
     const subfieldAValue = title ? `${title}${subfieldAPunctuation}` : null;
 
-    const subfieldA = subfieldAValue ? [{code: 'a', value: subfieldAValue}] : [];
-    const subfieldsX = issnIdentifiers.map(issn => ({code: 'x', value: issn}));
+    const subfieldA = subfieldAValue ? [{ code: 'a', value: subfieldAValue }] : [];
+    const subfieldsX = issnIdentifiers.map((issn) => ({ code: 'x', value: issn }));
 
     // All sequence numbers and part number will produce $v
     // Deduplicate values so that same subfield is not generated twice
-    const subfieldVValues = [partNumber, ...sequenceNumbers].reduce((prev, next) => next && !prev.includes(next) ? prev.concat(next) : prev, []);
-    const subfieldsV = subfieldVValues.map(v => ({code: 'v', value: v}));
+    const subfieldVValues = [partNumber, ...sequenceNumbers].reduce(
+      (prev, next) => (next && !prev.includes(next) ? prev.concat(next) : prev),
+      [],
+    );
+    const subfieldsV = subfieldVValues.map((v) => ({ code: 'v', value: v }));
 
     // For publisher collections allow all subfields to be generated, otherwise generate only $x
     // Disallow generating other than $x if collection title is not defined
@@ -47,14 +44,13 @@ export function generate490Common(_onixConversionConfiguration, valueInterface) 
     return {
       tag: '490',
       ind1: '0',
-      subfields
+      subfields,
     };
   });
 
   // Only return fields that contain subfield $a or $x
-  return fields
-    .filter(field => {
-      const containsMandatorySubfield = field.subfields.some(subfield => ['a', 'x'].includes(subfield.code));
-      return containsMandatorySubfield;
-    });
+  return fields.filter((field) => {
+    const containsMandatorySubfield = field.subfields.some((subfield) => ['a', 'x'].includes(subfield.code));
+    return containsMandatorySubfield;
+  });
 }

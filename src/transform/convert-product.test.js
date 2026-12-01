@@ -1,23 +1,21 @@
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import {Settings} from 'luxon';
-
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
+import { Settings } from 'luxon';
 
-import {createValueInterface} from '../utils/data-utils.js';
-import {createCommonErrorPayload} from './product-utils.js';
-import {readProduct} from '../utils/test-utils.js';
+import { TEST_START_DATE } from '../test-constants.js';
 
-import {TEST_START_DATE} from '../test-constants.js';
+import { createValueInterface } from '../utils/data-utils.js';
+import { readProduct } from '../utils/test-utils.js';
+import { createCommonErrorPayload } from './product-utils.js';
 
-import createConversion from './convert-product.js';
 import ConversionError from '../errors/ConversionError.js';
+import createConversion from './convert-product.js';
 
 // Run tests
 generateConvertRecordTests();
-
 
 function generateConvertRecordTests() {
   generateTests({
@@ -27,19 +25,26 @@ function generateConvertRecordTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: false // false is used as halting errors do not produce output
+      failWhenNotFound: false, // false is used as halting errors do not produce output
     },
     hooks: {
       beforeEach: () => {
         Settings.now = () => new Date(TEST_START_DATE);
-      }
-    }
+      },
+    },
   });
 
-  async function callback({getFixture, onixConversionConfiguration, sentTime, expectedError, expectedConversionError, haltPipeline}) {
+  async function callback({
+    getFixture,
+    onixConversionConfiguration,
+    sentTime,
+    expectedError,
+    expectedConversionError,
+    haltPipeline,
+  }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
     const commonErrorPayload = createCommonErrorPayload(valueInterface);
 
@@ -51,7 +56,10 @@ function generateConvertRecordTests() {
     const convertProduct = createConversion(onixConversionConfiguration);
 
     if (expectedConversionError) {
-      assert.rejects(async () => await convertProduct(valueInterface, sentTime, commonErrorPayload), new ConversionError(commonErrorPayload, expectedConversionError));
+      assert.rejects(
+        async () => await convertProduct(valueInterface, sentTime, commonErrorPayload),
+        new ConversionError(commonErrorPayload, expectedConversionError),
+      );
       return;
     }
 

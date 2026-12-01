@@ -1,8 +1,8 @@
-import {startOnixTransformerPipelineProcess} from './app.js';
-import {logLevel, runtimeConfiguration} from './config.js';
+import { createApplicationLogger, getApplicationLogger } from './utils/logging.js';
 
-import packageJson from '../package.json' with {type: 'json'};
-import {createApplicationLogger} from './utils/logging.js';
+import packageJson from '../package.json' with { type: 'json' };
+import { startOnixTransformerPipelineProcess } from './app.js';
+import { logLevel, runtimeConfiguration } from './config.js';
 
 run(); // Starts the process
 
@@ -12,7 +12,7 @@ export async function run(test = false) {
 
   if (test) {
     return runtimeConfiguration;
-  };
+  }
 
   logger.info(`Starting onix-transfomer v${packageJson.version}`);
   try {
@@ -23,6 +23,8 @@ export async function run(test = false) {
 }
 
 function registerInterruptionHandlers() {
+  const logger = getApplicationLogger();
+
   process
     .on('SIGTERM', (signal) => {
       logger.warn(`Received signal: ${signal}. Exiting.`);

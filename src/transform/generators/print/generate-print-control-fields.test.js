@@ -1,11 +1,22 @@
 import assert from 'node:assert';
-import {describe, it} from 'node:test';
+import { describe, it } from 'node:test';
 
-import {generateControlFieldGeneratorTest} from '../../../utils/test-utils.js';
+import { generateControlFieldGeneratorTest } from '../../../utils/test-utils.js';
 
-import {generate008Print, generateLeaderPrint} from './generate-print-control-fields.js';
+import { generate008Print, generateLeaderPrint } from './generate-print-control-fields.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'print', 'generate-print-control-fields'];
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'print',
+  'generate-print-control-fields',
+];
 
 generateControlFieldGeneratorTest(testFixtureRootPath.concat('generate-008-print'), generate008Print);
 

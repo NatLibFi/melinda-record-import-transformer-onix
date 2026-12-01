@@ -1,15 +1,12 @@
-/* eslint-disable max-lines-per-function */
-/* eslint-disable max-lines */
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
-import {describe, it} from 'node:test';
+import { Readable } from 'node:stream';
+import { describe, it } from 'node:test';
 
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
 
-import {createValueInterface} from '../utils/data-utils.js';
-import {readProduct} from '../utils/test-utils.js';
-
+import { createValueInterface } from '../utils/data-utils.js';
+import { readProduct } from '../utils/test-utils.js';
 import {
   constructDurationString,
   deduplicateAuthors,
@@ -32,7 +29,7 @@ import {
   splitTitle,
   translateContributorRoleCode,
   translatePrintProductForm,
-  ysoToSlm
+  ysoToSlm,
 } from './record-utils.js';
 
 const testFixtureRootPath = [import.meta.dirname, '..', '..', 'test-fixtures', 'transform', 'record-utils'];
@@ -59,14 +56,14 @@ function getRecordTypeTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -87,14 +84,14 @@ function translatePrintProductFormTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -115,14 +112,14 @@ function getF008PublicationCountryTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -135,7 +132,6 @@ function getF008PublicationCountryTests() {
   }
 }
 
-
 function getF008TargetAudienceTests() {
   generateTests({
     callback,
@@ -144,14 +140,14 @@ function getF008TargetAudienceTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -172,14 +168,14 @@ function getRecordMainLangsTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError, languageSanityCheck}) {
+  async function callback({ getFixture, expectedValue, expectedError, languageSanityCheck }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -200,14 +196,14 @@ function getForeignLanguageTextbookLanguageTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -228,14 +224,14 @@ function getF008LanguageTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError, languageSanityCheck}) {
+  async function callback({ getFixture, expectedValue, expectedError, languageSanityCheck }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -256,14 +252,14 @@ function getFirstYklSubjectMainClassTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -335,14 +331,14 @@ function getF008BookGenreTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -363,14 +359,14 @@ function getF008AudioGenreTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -449,11 +445,10 @@ describe('isSerialTitle', () => {
       'This is a standard, FOOBAR 10-00001',
     ];
 
-    validTitles.forEach(title => {
+    validTitles.forEach((title) => {
       const result = isSerialTitle(title);
       assert.equal(result, false);
     });
-
   });
 });
 
@@ -466,7 +461,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
       keepCharactersFromStart: 0,
       keepCharactersFromEnd: 0,
       keepResult: false,
-      regex: /:\s+/u
+      regex: /:\s+/u,
     };
 
     assert.deepStrictEqual(findSplitterResult, expectedSplitterResult, 'Expected different split definition');
@@ -474,7 +469,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
     const splitResult = splitTitle(title, findSplitterResult);
     const expectedSplitResult = {
       alternativeTitle: 'The foo',
-      alternativeSubtitle: 'Baz'
+      alternativeSubtitle: 'Baz',
     };
 
     assert.deepStrictEqual(splitResult, expectedSplitResult, 'Expected different split result');
@@ -488,7 +483,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
       keepCharactersFromStart: 1,
       keepCharactersFromEnd: 1,
       keepResult: false,
-      regex: /[^0-9]\s+[\u2013\u2014-]\s+[^0-9]/u
+      regex: /[^0-9]\s+[\u2013\u2014-]\s+[^0-9]/u,
     };
 
     assert.deepStrictEqual(findSplitterResult, expectedSplitterResult, 'Expected different split definition');
@@ -496,7 +491,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
     const splitResult = splitTitle(title, findSplitterResult);
     const expectedSplitResult = {
       alternativeTitle: 'The foo',
-      alternativeSubtitle: 'Baz'
+      alternativeSubtitle: 'Baz',
     };
 
     assert.deepStrictEqual(splitResult, expectedSplitResult, 'Expected different split result');
@@ -510,7 +505,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
       keepCharactersFromStart: 0,
       keepCharactersFromEnd: 0,
       keepResult: true,
-      regex: /!+|\?+/u
+      regex: /!+|\?+/u,
     };
 
     assert.deepStrictEqual(findSplitterResult, expectedSplitterResult, 'Expected different split definition');
@@ -518,7 +513,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
     const splitResult = splitTitle(title, findSplitterResult);
     const expectedSplitResult = {
       alternativeTitle: 'The foo!',
-      alternativeSubtitle: 'Baz'
+      alternativeSubtitle: 'Baz',
     };
 
     assert.deepStrictEqual(splitResult, expectedSplitResult, 'Expected different split result');
@@ -532,7 +527,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
       keepCharactersFromStart: 0,
       keepCharactersFromEnd: 0,
       keepResult: true,
-      regex: /!+|\?+/u
+      regex: /!+|\?+/u,
     };
 
     assert.deepStrictEqual(findSplitterResult, expectedSplitterResult, 'Expected different split definition');
@@ -540,7 +535,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
     const splitResult = splitTitle(title, findSplitterResult);
     const expectedSplitResult = {
       alternativeTitle: 'The foo?',
-      alternativeSubtitle: 'Baz'
+      alternativeSubtitle: 'Baz',
     };
 
     assert.deepStrictEqual(splitResult, expectedSplitResult, 'Expected different split result');
@@ -557,7 +552,7 @@ describe('findTitleSplitRegex + splitTitle', () => {
     const splitResult = splitTitle(title, findSplitterResult);
     const expectedSplitResult = {
       alternativeTitle: null,
-      alternativeSubtitle: null
+      alternativeSubtitle: null,
     };
 
     assert.deepStrictEqual(splitResult, expectedSplitResult, 'Expected different split result');
@@ -644,14 +639,14 @@ function getContributorsTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, expectedValue, expectedError}) {
+  async function callback({ getFixture, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -668,39 +663,39 @@ describe('deduplicateAuthors', () => {
   it('properly deduplicates author if it is already found', () => {
     const currentContributors = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const nextContributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 2,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 2,
+      isAiAuthor: false,
     };
 
     const expectedResult = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06', 'B01'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B06', 'B01'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const result = deduplicateAuthors(currentContributors, nextContributor);
@@ -710,49 +705,49 @@ describe('deduplicateAuthors', () => {
   it('properly adds author if it is not already found', () => {
     const currentContributors = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const nextContributor = {
-      'idx': 1,
-      'personName': 'Maija Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Maija',
-      'corporateName': null,
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 2,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Maija Meikäläinen',
+      personNameInverted: 'Meikäläinen, Maija',
+      corporateName: null,
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 2,
+      isAiAuthor: false,
     };
 
     const expectedResult = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
       },
       {
-        'idx': 1,
-        'personName': 'Maija Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Maija',
-        'corporateName': null,
-        'roleCodes': ['B01'],
-        'isTranslator': false,
-        'sequenceNumber': 2,
-        'isAiAuthor': false,
-      }
+        idx: 1,
+        personName: 'Maija Meikäläinen',
+        personNameInverted: 'Meikäläinen, Maija',
+        corporateName: null,
+        roleCodes: ['B01'],
+        isTranslator: false,
+        sequenceNumber: 2,
+        isAiAuthor: false,
+      },
     ];
 
     const result = deduplicateAuthors(currentContributors, nextContributor);
@@ -762,39 +757,39 @@ describe('deduplicateAuthors', () => {
   it('translator/ai feats and lowest sequence number carry over independent of combining order', () => {
     const currentContributors = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B01'],
-        'isTranslator': false,
-        'sequenceNumber': 2,
-        'isAiAuthor': true,
-      }
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B01'],
+        isTranslator: false,
+        sequenceNumber: 2,
+        isAiAuthor: true,
+      },
     ];
 
     const nextContributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B06'],
-      'isTranslator': true,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B06'],
+      isTranslator: true,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const expectedResult = [
       {
-        'idx': 0,
-        'personName': 'Matti Meikäläinen',
-        'personNameInverted': 'Meikäläinen, Matti',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': true,
-      }
+        idx: 0,
+        personName: 'Matti Meikäläinen',
+        personNameInverted: 'Meikäläinen, Matti',
+        corporateName: null,
+        roleCodes: ['A01', 'B01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: true,
+      },
     ];
 
     const result = deduplicateAuthors(currentContributors, nextContributor);
@@ -804,39 +799,39 @@ describe('deduplicateAuthors', () => {
   it('properly adds author if it is not already found with corporate name', () => {
     const currentContributors = [
       {
-        'idx': 0,
-        'personName': null,
-        'personNameInverted': null,
-        'corporateName': 'Foo Corporation',
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: null,
+        personNameInverted: null,
+        corporateName: 'Foo Corporation',
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const nextContributor = {
-      'idx': 1,
-      'personName': null,
-      'personNameInverted': null,
-      'corporateName': 'Foo Corporation',
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 2,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: null,
+      personNameInverted: null,
+      corporateName: 'Foo Corporation',
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 2,
+      isAiAuthor: false,
     };
 
     const expectedResult = [
       {
-        'idx': 0,
-        'personName': null,
-        'personNameInverted': null,
-        'corporateName': 'Foo Corporation',
-        'roleCodes': ['A01', 'B06', 'B01'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: null,
+        personNameInverted: null,
+        corporateName: 'Foo Corporation',
+        roleCodes: ['A01', 'B06', 'B01'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const result = deduplicateAuthors(currentContributors, nextContributor);
@@ -846,49 +841,49 @@ describe('deduplicateAuthors', () => {
   it('corporate name is not matched with inverted person name', () => {
     const currentContributors = [
       {
-        'idx': 0,
-        'personName': 'Foo Corporation',
-        'personNameInverted': 'Foo Corporation',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
-      }
+        idx: 0,
+        personName: 'Foo Corporation',
+        personNameInverted: 'Foo Corporation',
+        corporateName: null,
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
+      },
     ];
 
     const nextContributor = {
-      'idx': 1,
-      'personName': null,
-      'personNameInverted': null,
-      'corporateName': 'Foo Corporation',
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 2,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: null,
+      personNameInverted: null,
+      corporateName: 'Foo Corporation',
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 2,
+      isAiAuthor: false,
     };
 
     const expectedResult = [
       {
-        'idx': 0,
-        'personName': 'Foo Corporation',
-        'personNameInverted': 'Foo Corporation',
-        'corporateName': null,
-        'roleCodes': ['A01', 'B06'],
-        'isTranslator': true,
-        'sequenceNumber': 1,
-        'isAiAuthor': false,
+        idx: 0,
+        personName: 'Foo Corporation',
+        personNameInverted: 'Foo Corporation',
+        corporateName: null,
+        roleCodes: ['A01', 'B06'],
+        isTranslator: true,
+        sequenceNumber: 1,
+        isAiAuthor: false,
       },
       {
-        'idx': 1,
-        'personName': null,
-        'personNameInverted': null,
-        'corporateName': 'Foo Corporation',
-        'roleCodes': ['B01'],
-        'isTranslator': false,
-        'sequenceNumber': 2,
-        'isAiAuthor': false,
-      }
+        idx: 1,
+        personName: null,
+        personNameInverted: null,
+        corporateName: 'Foo Corporation',
+        roleCodes: ['B01'],
+        isTranslator: false,
+        sequenceNumber: 2,
+        isAiAuthor: false,
+      },
     ];
 
     const result = deduplicateAuthors(currentContributors, nextContributor);
@@ -899,14 +894,14 @@ describe('deduplicateAuthors', () => {
 describe('isContributorValid', () => {
   it('returns true for valid contributor that has corporateName', () => {
     const contributor = {
-      'idx': 1,
-      'personName': null,
-      'personNameInverted': null,
-      'corporateName': 'Foo Corporation',
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: null,
+      personNameInverted: null,
+      corporateName: 'Foo Corporation',
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -915,14 +910,14 @@ describe('isContributorValid', () => {
 
   it('returns true for valid contributor that has personNameInverted', () => {
     const contributor = {
-      'idx': 1,
-      'personName': null,
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: null,
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -931,14 +926,14 @@ describe('isContributorValid', () => {
 
   it('returns false if missing both corporateName and personNameInverted', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': null,
-      'corporateName': null,
-      'roleCodes': ['B01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: null,
+      corporateName: null,
+      roleCodes: ['B01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -947,14 +942,14 @@ describe('isContributorValid', () => {
 
   it('returns false if no valid roles available', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B22'], // "Dramatized by" is not included to valid roles currently
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B22'], // "Dramatized by" is not included to valid roles currently
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -963,14 +958,14 @@ describe('isContributorValid', () => {
 
   it('returns false name if contains filtered phrases', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Walt Disney',
-      'personNameInverted': 'Disney, Walt',
-      'corporateName': null,
-      'roleCodes': ['A01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Walt Disney',
+      personNameInverted: 'Disney, Walt',
+      corporateName: null,
+      roleCodes: ['A01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -979,14 +974,14 @@ describe('isContributorValid', () => {
 
   it('returns false name if contains indication of multiple author information being combined', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti ja Maija Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti ja Maija',
-      'corporateName': null,
-      'roleCodes': ['A01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti ja Maija Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti ja Maija',
+      corporateName: null,
+      roleCodes: ['A01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -995,14 +990,14 @@ describe('isContributorValid', () => {
 
   it('returns false if name contains characters not accepted in the contributor name', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen!',
-      'personNameInverted': 'Meikäläinen!, Matti',
-      'corporateName': null,
-      'roleCodes': ['A01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': false,
+      idx: 1,
+      personName: 'Matti Meikäläinen!',
+      personNameInverted: 'Meikäläinen!, Matti',
+      corporateName: null,
+      roleCodes: ['A01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: false,
     };
 
     const result = isContributorValid(contributor);
@@ -1011,14 +1006,14 @@ describe('isContributorValid', () => {
 
   it('returns false isAiAuthor attribute is true', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['A01'],
-      'isTranslator': false,
-      'sequenceNumber': 1,
-      'isAiAuthor': true,
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['A01'],
+      isTranslator: false,
+      sequenceNumber: 1,
+      isAiAuthor: true,
     };
 
     const result = isContributorValid(contributor);
@@ -1027,13 +1022,13 @@ describe('isContributorValid', () => {
 
   it('returns true if has role B05 and record is simplified language edition', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B05'],
-      'isTranslator': false,
-      'sequenceNumber': 1
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B05'],
+      isTranslator: false,
+      sequenceNumber: 1,
     };
 
     const result = isContributorValid(contributor, true);
@@ -1042,13 +1037,13 @@ describe('isContributorValid', () => {
 
   it('returns false if has role B05 but record is not simplified language edition', () => {
     const contributor = {
-      'idx': 1,
-      'personName': 'Matti Meikäläinen',
-      'personNameInverted': 'Meikäläinen, Matti',
-      'corporateName': null,
-      'roleCodes': ['B05'],
-      'isTranslator': false,
-      'sequenceNumber': 1
+      idx: 1,
+      personName: 'Matti Meikäläinen',
+      personNameInverted: 'Meikäläinen, Matti',
+      corporateName: null,
+      roleCodes: ['B05'],
+      isTranslator: false,
+      sequenceNumber: 1,
     };
 
     const result = isContributorValid(contributor, false);
@@ -1146,7 +1141,7 @@ describe('isIssnIdentifier', () => {
   });
 
   // Known issue which is currently accepted
-  it.todo('return false for ISSN identifier that has valid format but is not valid otherwise', () => { });
+  it.todo('return false for ISSN identifier that has valid format but is not valid otherwise', () => {});
 
   it('return false for identifier that is not ISSN', () => {
     const issnIdentifier = '123456789';
@@ -1166,7 +1161,7 @@ describe('ysoToSlm', () => {
     const ysoSubject = 'kertomakirjallisuus';
     const expectedResult = {
       value: 'kertomakirjallisuus',
-      urn: 'http://urn.fi/URN:NBN:fi:au:slm:s352'
+      urn: 'http://urn.fi/URN:NBN:fi:au:slm:s352',
     };
 
     const result = ysoToSlm(ysoSubject);
@@ -1198,7 +1193,8 @@ describe('removeTags', () => {
   });
 
   it('Removes XML-like tags properly', () => {
-    const input = '<kk:metadata>foo</kk:metadata><kk:field schema="schema" element="element" qualifier="qualifier">bar</kk:field>';
+    const input =
+      '<kk:metadata>foo</kk:metadata><kk:field schema="schema" element="element" qualifier="qualifier">bar</kk:field>';
     const expectedResult = 'foobar';
 
     const result = removeTags(input);

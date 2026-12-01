@@ -1,7 +1,7 @@
-/* eslint-disable max-lines */
-import {CONTRIBUTOR_ROLES, MAIN_AUTHOR_ROLES, ONIX_PRODUCT_FORMS, RECORD_TYPES} from '../constants.js';
-import {getAllValuesInContext, getFirstValueInContext} from '../utils/data-utils.js';
-import {detectTitleLanguage, filterByFirstValue, isSimplifiedLanguageEdition} from './product-utils.js';
+import { CONTRIBUTOR_ROLES, MAIN_AUTHOR_ROLES, ONIX_PRODUCT_FORMS, RECORD_TYPES } from '../constants.js';
+
+import { getAllValuesInContext, getFirstValueInContext } from '../utils/data-utils.js';
+import { detectTitleLanguage, filterByFirstValue, isSimplifiedLanguageEdition } from './product-utils.js';
 
 /**
  * Determine record type based on first instance of ONIX value DescriptiveDetail.ProductForm.
@@ -98,7 +98,6 @@ export function getF008TargetAudience(valueInterface) {
   const schoolTextbookTargetAudience = getSchoolTextbookTargetAudience(valueInterface);
   return schoolTextbookTargetAudience ?? '|';
 
-
   function targetAudienceIsJuvenile(subjects) {
     /*
     Onix Code Lists:  List 27: Subject scheme identifier
@@ -108,7 +107,7 @@ export function getF008TargetAudience(valueInterface) {
 
     Subject codes 'L' and 'N' in Finnish book trade categorization represent juvenile target audience
     */
-    return subjects.some(subject => {
+    return subjects.some((subject) => {
       const subjectSchemeIdentifier = getFirstValueInContext(subject, 'SubjectSchemeIdentifier');
       const subjectCode = getFirstValueInContext(subject, 'SubjectCode');
 
@@ -133,15 +132,16 @@ export function getF008TargetAudience(valueInterface) {
     14 | Upper secondary education
     */
     const audienceCodeMap = {
-      '11': 'a',
-      '12': 'b',
-      '13': 'c',
-      '14': 'd'
+      11: 'a',
+      12: 'b',
+      13: 'c',
+      14: 'd',
     };
 
-    const validAudienceInformation = valueInterface.getValues('DescriptiveDetail', 'Audience')
-      .filter(audience => filterByFirstValue(audience, 'AudienceCodeType', ['01']))
-      .filter(audience => filterByFirstValue(audience, 'AudienceCodeValue', Object.keys(audienceCodeMap)));
+    const validAudienceInformation = valueInterface
+      .getValues('DescriptiveDetail', 'Audience')
+      .filter((audience) => filterByFirstValue(audience, 'AudienceCodeType', ['01']))
+      .filter((audience) => filterByFirstValue(audience, 'AudienceCodeValue', Object.keys(audienceCodeMap)));
 
     // NB: If there are multiple audience information available something is wrong
     if (validAudienceInformation.length !== 1) {
@@ -175,12 +175,13 @@ export function getRecordMainLangs(valueInterface, languageSanityCheck = false) 
   const languageInfo = valueInterface.getValues('DescriptiveDetail', 'Language');
 
   // Filter fields with LanguageRole 01 and return LanguageCode found in these fields
-  const languageInfoRole01 = languageInfo.filter(v => v.LanguageRole.includes('01'));
-  const languageCodes = languageInfoRole01.map(({LanguageCode}) => LanguageCode[0]);
-  const validLanguageCodes = languageCodes.filter(language => filterLanguage(language, languageSanityCheck, titleLanguage));
+  const languageInfoRole01 = languageInfo.filter((v) => v.LanguageRole.includes('01'));
+  const languageCodes = languageInfoRole01.map(({ LanguageCode }) => LanguageCode[0]);
+  const validLanguageCodes = languageCodes.filter((language) =>
+    filterLanguage(language, languageSanityCheck, titleLanguage),
+  );
 
   return validLanguageCodes;
-
 
   // Filters language code values which do not match expected length or with detected title language
   // in case language sanity check is enabled
@@ -215,19 +216,21 @@ export function getForeignLanguageTextbookLanguage(valueInterface) {
   95 | Thema language qualifier
   */
 
-  const containsTextbookSubject = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['77']))
-    .length > 0;
+  const containsTextbookSubject =
+    valueInterface
+      .getValues('DescriptiveDetail', 'Subject')
+      .filter((subject) => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['77'])).length > 0;
 
   if (!containsTextbookSubject) {
     return null;
   }
 
-  const observedTargetLanguages = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['95']))
-    .map(subject => getFirstValueInContext(subject, 'SubjectCode'))
+  const observedTargetLanguages = valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter((subject) => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['95']))
+    .map((subject) => getFirstValueInContext(subject, 'SubjectCode'))
     .map(mapTargetLanguage)
-    .filter(v => v !== null);
+    .filter((v) => v !== null);
 
   // There needs to be exactly one target language that has been found from mapping table
   // For the value to be valid for use
@@ -237,7 +240,6 @@ export function getForeignLanguageTextbookLanguage(valueInterface) {
 
   return observedTargetLanguages[0];
 
-
   function mapTargetLanguage(subjectCode) {
     const languageMap = {
       '2ACG': 'ger',
@@ -245,7 +247,7 @@ export function getForeignLanguageTextbookLanguage(valueInterface) {
       '2ACB': 'eng',
       '2ADF': 'fre',
       '2ACSW': 'swe',
-      '2AGR': 'rus'
+      '2AGR': 'rus',
     };
 
     return languageMap[subjectCode] || null;
@@ -288,8 +290,9 @@ export function getFirstYklSubjectMainClass(valueInterface) {
 
   66 | YKL
   */
-  const yklSubjects = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['66']));
+  const yklSubjects = valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter((subject) => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['66']));
 
   if (yklSubjects.length === 0) {
     return null;
@@ -356,7 +359,6 @@ export function getF008AudioGenre(valueInterface) {
   return 'f ';
 }
 
-
 /**
  * Constructs string that contains describes duration given the parameters
  * @param {string|null} hours - Number of hours as string
@@ -404,16 +406,21 @@ export function getContributors(valueInterface) {
 
   const origContributorInformation = valueInterface.getValues('DescriptiveDetail', 'Contributor');
   if (!origContributorInformation || origContributorInformation.length === 0) {
-    return {contributors: [], mainAuthor: null};
+    return { contributors: [], mainAuthor: null };
   }
 
   const contributors = origContributorInformation.map((contributorInfo, idx) => {
     const personName = getFirstValueInContext(contributorInfo, 'PersonName')?.trim() ?? null;
-    const personNameInverted = getFirstValueInContext(contributorInfo, 'PersonNameInverted')?.replace(/(?:ym|et al)\.$/u, '').trim() ?? null;
+    const personNameInverted =
+      getFirstValueInContext(contributorInfo, 'PersonNameInverted')
+        ?.replace(/(?:ym|et al)\.$/u, '')
+        .trim() ?? null;
     const corporateName = getFirstValueInContext(contributorInfo, 'CorporateName')?.trim() ?? null;
 
-    const nameIndicatesEditorRole = (/\s?\(toim\.\)|Toimittanut /u).test(personNameInverted);
-    const roleCodes = nameIndicatesEditorRole ? ['B01', ...getAllValuesInContext(contributorInfo, 'ContributorRole')] : getAllValuesInContext(contributorInfo, 'ContributorRole');
+    const nameIndicatesEditorRole = /\s?\(toim\.\)|Toimittanut /u.test(personNameInverted);
+    const roleCodes = nameIndicatesEditorRole
+      ? ['B01', ...getAllValuesInContext(contributorInfo, 'ContributorRole')]
+      : getAllValuesInContext(contributorInfo, 'ContributorRole');
     const isTranslator = roleCodes.includes('B06');
 
     const rolesIncludeAuthor = roleCodes.includes('A01');
@@ -432,7 +439,7 @@ export function getContributors(valueInterface) {
       roleCodes,
       isTranslator,
       sequenceNumber,
-      isAiAuthor
+      isAiAuthor,
     };
   });
 
@@ -440,11 +447,13 @@ export function getContributors(valueInterface) {
   const isSmpEdition = isSimplifiedLanguageEdition(valueInterface);
 
   const deduplicatedContributors = contributors.reduce(deduplicateAuthors, []);
-  const validContributors = deduplicatedContributors.filter(contributor => isContributorValid(contributor, isSmpEdition));
+  const validContributors = deduplicatedContributors.filter((contributor) =>
+    isContributorValid(contributor, isSmpEdition),
+  );
   const mainAuthor = getMainAuthor(validContributors);
 
   return {
-    contributors: validContributors.filter(contributor => contributor.idx !== mainAuthor?.idx),
+    contributors: validContributors.filter((contributor) => contributor.idx !== mainAuthor?.idx),
     mainAuthor,
   };
 }
@@ -472,7 +481,7 @@ export function deduplicateAuthors(currentAuthors, author) {
   currentAuthor.isAiAuthor = currentAuthor.isAiAuthor || author.isAiAuthor;
 
   // Append roles that author being processed has but existing author does not
-  const newRoles = author.roleCodes.filter(roleCode => !currentAuthor.roleCodes.includes(roleCode));
+  const newRoles = author.roleCodes.filter((roleCode) => !currentAuthor.roleCodes.includes(roleCode));
   currentAuthor.roleCodes = [...currentAuthor.roleCodes, ...newRoles];
 
   return currentAuthors;
@@ -484,15 +493,15 @@ export function deduplicateAuthors(currentAuthors, author) {
    * @returns {number} index of first element in list satisfying search condition, -1 if not found
    */
   function findAuthorIndex(authorsList, author) {
-    const {corporateName, personNameInverted} = author;
+    const { corporateName, personNameInverted } = author;
 
-    return authorsList.findIndex(authorListAuthor => {
+    return authorsList.findIndex((authorListAuthor) => {
       const equalCorporateName = namesAreEqual(authorListAuthor.corporateName, corporateName);
       const equalPersonNameInverted = namesAreEqual(authorListAuthor.personNameInverted, personNameInverted);
 
       return equalCorporateName || equalPersonNameInverted;
     });
-  };
+  }
 
   /**
    * Function for testing author name equality. Will return false in case parameter is not string with at least length of one.
@@ -513,7 +522,7 @@ export function deduplicateAuthors(currentAuthors, author) {
    * @param {import('../types.js').ValidatedContributor} a1 - first author to compare
    * @param {import('../types.js').ValidatedContributor} a2 - second author to compare
    * @returns {number|null} lowest of sequence numbers if they are both defined, otherwise number that was defined or null if both numbers were not defined
-  */
+   */
   function getLowestSequenceNumber(a1, a2) {
     const a1Num = a1.sequenceNumber;
     const a2Num = a2.sequenceNumber;
@@ -541,8 +550,13 @@ export function deduplicateAuthors(currentAuthors, author) {
  * @return {import('../types.js').ValidatedContributor|null} author that is declared main author if one satisfying pre-conditions can be found, otherwise null
  */
 function getMainAuthor(contributors) {
-  const contributorsWithValidRole = contributors.filter(({roleCodes}) => roleCodes.some(roleCode => MAIN_AUTHOR_ROLES.includes(roleCode)));
-  const numSequenceDefinitions = contributorsWithValidRole.reduce((prev, next) => next.sequenceNumber ? prev + 1 : prev, 0);
+  const contributorsWithValidRole = contributors.filter(({ roleCodes }) =>
+    roleCodes.some((roleCode) => MAIN_AUTHOR_ROLES.includes(roleCode)),
+  );
+  const numSequenceDefinitions = contributorsWithValidRole.reduce(
+    (prev, next) => (next.sequenceNumber ? prev + 1 : prev),
+    0,
+  );
 
   if (contributorsWithValidRole.length === 0) {
     return null;
@@ -570,7 +584,6 @@ function getMainAuthor(contributors) {
     return prev.sequenceNumber > next.sequenceNumber ? next : prev;
   }, null);
 
-
   return mainAuthor;
 }
 
@@ -581,12 +594,7 @@ function getMainAuthor(contributors) {
  * @returns {boolean} true if contributor is valid, otherwise false
  */
 export function isContributorValid(contributor, isSmpEdition = false) {
-  const {
-    corporateName,
-    personNameInverted,
-    roleCodes,
-    isAiAuthor
-  } = contributor;
+  const { corporateName, personNameInverted, roleCodes, isAiAuthor } = contributor;
 
   // AI authors are currently not considered valid for author fields
   // Instead a f500 note regarding them is generated
@@ -599,13 +607,13 @@ export function isContributorValid(contributor, isSmpEdition = false) {
   const contributorName = personNameInverted || corporateName;
 
   // Contributor needs to have a name
-  if (!contributorName || !typeof contributorName === 'string' || contributorName.length === 0) {
+  if (!contributorName || typeof contributorName !== 'string' || contributorName.length === 0) {
     return false;
   }
 
   // At least one valid author or contributor role needs to be defined
-  const hasValidAuthorRole = MAIN_AUTHOR_ROLES.some(role => roleCodes.includes(role));
-  const hasValidContributorRole = CONTRIBUTOR_ROLES.some(role => roleCodes.includes(role));
+  const hasValidAuthorRole = MAIN_AUTHOR_ROLES.some((role) => roleCodes.includes(role));
+  const hasValidContributorRole = CONTRIBUTOR_ROLES.some((role) => roleCodes.includes(role));
   const hasValidSmpRole = roleCodes.includes('B05') && isSmpEdition;
 
   if (!hasValidAuthorRole && !hasValidContributorRole && !hasValidSmpRole) {
@@ -622,11 +630,11 @@ export function isContributorValid(contributor, isSmpEdition = false) {
     'saga egmont',
     'ilmoitetaan myöhemmin',
     'disney',
-    'marvel'
+    'marvel',
   ];
 
   // Note: comparing lowercase format intentionally
-  const hasInvalidName = invalidNames.some(invalidName => contributorName.toLowerCase().includes(invalidName));
+  const hasInvalidName = invalidNames.some((invalidName) => contributorName.toLowerCase().includes(invalidName));
   const hasMultipleAuthors = /\sja\s/.test(contributorName.toLowerCase());
 
   if (hasInvalidName || hasMultipleAuthors) {
@@ -648,15 +656,15 @@ export function isContributorValid(contributor, isSmpEdition = false) {
  */
 export function translateContributorRoleCode(roleCode) {
   const translationTable = {
-    'A01': 'kirjoittaja',
-    'A06': 'säveltäjä',
-    'A07': 'taiteilija',
-    'A08': 'valokuvaaja',
-    'A12': 'kuvittaja',
-    'B01': 'toimittaja',
-    'B05': 'selkomukauttaja', // Note: translation is only valid for entries which are SMP editions
-    'B06': 'kääntäjä',
-    'E07': 'lukija',
+    A01: 'kirjoittaja',
+    A06: 'säveltäjä',
+    A07: 'taiteilija',
+    A08: 'valokuvaaja',
+    A12: 'kuvittaja',
+    B01: 'toimittaja',
+    B05: 'selkomukauttaja', // Note: translation is only valid for entries which are SMP editions
+    B06: 'kääntäjä',
+    E07: 'lukija',
   };
 
   const translationFound = Object.keys(translationTable).includes(roleCode);
@@ -674,40 +682,40 @@ export function translateContributorRoleCode(roleCode) {
  */
 export function translateLanguageCode(langCode) {
   const translations = {
-    'ara': 'Arabia',
-    'chi': 'Kiina',
-    'dan': 'Tanska',
-    'dut': 'Hollanti',
-    'eng': 'Englanti',
-    'est': 'Viro',
-    'fin': 'Suomi',
-    'fre': 'Ranska',
-    'ger': 'Saksa',
-    'hun': 'Unkari',
-    'ice': 'Islanti',
-    'ita': 'Italia',
-    'jpn': 'Japani',
-    'kor': 'Korea',
-    'lat': 'Latina',
-    'lav': 'Latvia',
-    'lit': 'Liettua',
-    'mul': 'Monia kieliä',
-    'nor': 'Norja',
-    'per': 'Persia',
-    'pol': 'Puola',
-    'por': 'Portugali',
-    'rus': 'Venäjä',
-    'sgn': 'Viittomakielet',
-    'sma': 'Saami, etelä-',
-    'sme': 'Saami, pohjois-',
-    'smi': 'Saamelaiskielet',
-    'smj': 'Saame, luulajan-',
-    'smn': 'Saame, inarin-',
-    'sms': 'Saame, koltan',
-    'som': 'Somali',
-    'spa': 'Espanja',
-    'swe': 'Ruotsi',
-    'ukr': 'Ukraina'
+    ara: 'Arabia',
+    chi: 'Kiina',
+    dan: 'Tanska',
+    dut: 'Hollanti',
+    eng: 'Englanti',
+    est: 'Viro',
+    fin: 'Suomi',
+    fre: 'Ranska',
+    ger: 'Saksa',
+    hun: 'Unkari',
+    ice: 'Islanti',
+    ita: 'Italia',
+    jpn: 'Japani',
+    kor: 'Korea',
+    lat: 'Latina',
+    lav: 'Latvia',
+    lit: 'Liettua',
+    mul: 'Monia kieliä',
+    nor: 'Norja',
+    per: 'Persia',
+    pol: 'Puola',
+    por: 'Portugali',
+    rus: 'Venäjä',
+    sgn: 'Viittomakielet',
+    sma: 'Saami, etelä-',
+    sme: 'Saami, pohjois-',
+    smi: 'Saamelaiskielet',
+    smj: 'Saame, luulajan-',
+    smn: 'Saame, inarin-',
+    sms: 'Saame, koltan',
+    som: 'Somali',
+    spa: 'Espanja',
+    swe: 'Ruotsi',
+    ukr: 'Ukraina',
   };
 
   if (!langCode) {
@@ -723,7 +731,7 @@ export function translateLanguageCode(langCode) {
  * @param {boolean} [useSplitRules=true] - whether to use custom title splitting rules or not (default is true)
  * @returns {{title: string|null, subtitle: string|null}} object containing title information
  * @throws Error if title is observed to be a serial title
-*/
+ */
 export function getTitle(valueInterface, useSplitRules = true) {
   /*
   Onix Codelists: List 15: Title type code
@@ -736,21 +744,25 @@ export function getTitle(valueInterface, useSplitRules = true) {
   const validTitleTypes = ['00', '01'];
 
   const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail');
-  const validTitleDetails = titleDetails.filter(titleDetail => validTitleTypes.includes(getFirstValueInContext(titleDetail, 'TitleType')));
+  const validTitleDetails = titleDetails.filter((titleDetail) =>
+    validTitleTypes.includes(getFirstValueInContext(titleDetail, 'TitleType')),
+  );
 
   if (validTitleDetails.length === 0) {
-    return {title: null, subtitle: null};
+    return { title: null, subtitle: null };
   }
 
   // If title of TitleType 01 exists, prioritize using it. If not found, use first title with valid title type.
-  const titleDetail = validTitleDetails.find(titleDetail => getFirstValueInContext(titleDetail, 'TitleType') === '01') || validTitleDetails[0];
+  const titleDetail =
+    validTitleDetails.find((titleDetail) => getFirstValueInContext(titleDetail, 'TitleType') === '01') ||
+    validTitleDetails[0];
 
   const titleElements = getAllValuesInContext(titleDetail, 'TitleElement'); // [1-n]
-  const titleText = titleElements.map(v => getFirstValueInContext(v, 'TitleText')).find(v => v !== null) ?? null; // [0-1]
-  const subtitleText = titleElements.map(v => getFirstValueInContext(v, 'Subtitle')).find(v => v !== null) ?? null; // [0-1]
+  const titleText = titleElements.map((v) => getFirstValueInContext(v, 'TitleText')).find((v) => v !== null) ?? null; // [0-1]
+  const subtitleText = titleElements.map((v) => getFirstValueInContext(v, 'Subtitle')).find((v) => v !== null) ?? null; // [0-1]
 
   if (!titleText) {
-    return {title: null, subtitle: null};
+    return { title: null, subtitle: null };
   }
 
   const nonMonographTitle = isSerialTitle(titleText);
@@ -759,22 +771,20 @@ export function getTitle(valueInterface, useSplitRules = true) {
   }
 
   // Processing of title that should always be applied no matter the context
-  const stripTitleRegexp = [
-    /^(POISTETTU MYYNNISTÄ|PERUTTU|EI ILMESTY)/u,
-  ];
+  const stripTitleRegexp = [/^(POISTETTU MYYNNISTÄ|PERUTTU|EI ILMESTY)/u];
 
   const processedTitleText = stripTitleRegexp.reduce((p, n) => p.replace(n, ''), titleText).trim();
 
   if (!useSplitRules || subtitleText) {
-    return {title: processedTitleText, subtitle: subtitleText ? subtitleText.trim() : null};
+    return { title: processedTitleText, subtitle: subtitleText ? subtitleText.trim() : null };
   }
 
   // Check whether title contains characters where a split between title and subtitle could be observed
   const titleSplitRegex = findTitleSplitRegex(processedTitleText);
-  const {alternativeTitle, alternativeSubtitle} = splitTitle(processedTitleText, titleSplitRegex);
+  const { alternativeTitle, alternativeSubtitle } = splitTitle(processedTitleText, titleSplitRegex);
 
   if (!alternativeTitle) {
-    return {title: processedTitleText, subtitle: null};
+    return { title: processedTitleText, subtitle: null };
   }
 
   return {
@@ -792,14 +802,19 @@ export function findTitleSplitRegex(titleText) {
   // Note: order defines priority
   const regularExpressions = [
     // split title to mainTitle and subtitle at first ':', do not keep ':'
-    {keepCharactersFromStart: 0, keepCharactersFromEnd: 0, keepResult: false, regex: /:\s+/u},
+    { keepCharactersFromStart: 0, keepCharactersFromEnd: 0, keepResult: false, regex: /:\s+/u },
     // split title to mainTitle and subtitle at first ' - ', do not keep the separator
-    {keepCharactersFromStart: 1, keepCharactersFromEnd: 1, keepResult: false, regex: /[^0-9]\s+[\u2013\u2014-]\s+[^0-9]/u},
+    {
+      keepCharactersFromStart: 1,
+      keepCharactersFromEnd: 1,
+      keepResult: false,
+      regex: /[^0-9]\s+[\u2013\u2014-]\s+[^0-9]/u,
+    },
     // split title to mainTitle and subtitle at '! ' or '? ', keep question and exclamation marks, they are part of the title
-    {keepCharactersFromStart: 0, keepCharactersFromEnd: 0, keepResult: true, regex: /!+|\?+/u}
+    { keepCharactersFromStart: 0, keepCharactersFromEnd: 0, keepResult: true, regex: /!+|\?+/u },
   ];
 
-  return regularExpressions.find(({regex}) => regex.test(titleText)) ?? null;
+  return regularExpressions.find(({ regex }) => regex.test(titleText)) ?? null;
 }
 
 /**
@@ -810,20 +825,22 @@ export function findTitleSplitRegex(titleText) {
  */
 export function splitTitle(titleText, titleSplitRegex) {
   if (!titleSplitRegex) {
-    return {alternativeTitle: null, alternativeSubtitle: null};
+    return { alternativeTitle: null, alternativeSubtitle: null };
   }
 
   // Split title based on the found regex and process based on result
   const titleSplitResult = titleSplitRegex.regex.exec(titleText);
 
   let alternativeTitle = titleText.slice(0, titleSplitResult.index + titleSplitRegex.keepCharactersFromStart).trim();
-  const alternativeSubtitle = titleText.slice(titleSplitResult.index + titleSplitResult[0].length - titleSplitRegex.keepCharactersFromEnd).trim();
+  const alternativeSubtitle = titleText
+    .slice(titleSplitResult.index + titleSplitResult[0].length - titleSplitRegex.keepCharactersFromEnd)
+    .trim();
 
   if (titleSplitRegex.keepResult) {
     alternativeTitle += titleSplitResult[0].trim();
   }
 
-  return {alternativeTitle, alternativeSubtitle};
+  return { alternativeTitle, alternativeSubtitle };
 }
 
 /**
@@ -837,7 +854,7 @@ export function isSerialTitle(title) {
     new RegExp(/\s\d{4}(\s|-)\d{1,2}(_\d{1,2})?[^\d]*$/u),
   ];
 
-  return serialTitleRegex.some(regex => regex.test(title));
+  return serialTitleRegex.some((regex) => regex.test(title));
 }
 
 /**
@@ -858,24 +875,24 @@ export function isIssnIdentifier(identifier) {
  */
 export function ysoToSlm(subjectWord) {
   const ysoToSlmMap = {
-    'kertomakirjallisuus': {value: 'kertomakirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s352'},
-    'lastenkirjallisuus': {value: 'lastenkirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1181'},
-    'nuortenkirjallisuus': {value: 'nuortenkirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s168'},
-    'sadut': {value: 'sadut', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1165'},
-    'päiväkirjaromaanit': {value: 'päiväkirjaromaanit', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s566'},
-    'kauhukirjallisuus': {value: 'kauhukirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s690'},
-    'jännityskirjallisuus': {value: 'jännityskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s382'},
-    'seikkailukirjallisuus': {value: 'seikkailukirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s905'},
-    'elämäntaito-oppaat': {value: 'elämäntaito-oppaat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s222'},
-    'muistelmat': {value: 'muistelmat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s286'},
-    'elämäkerrat': {value: 'elämäkerrat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1006'},
-    'keittokirjat': {value: 'keittokirjat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s392'},
-    'rikoskirjallisuus': {value: 'rikoskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s911'},
-    'fantasiakirjallisuus': {value: 'fantasiakirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1140'},
-    'tieteiskirjallisuus': {value: 'tieteiskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s418'},
-    'runot': {value: 'runot', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1150'},
-    'harjoituskirjat': {value: 'harjoituskirjat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s943'},
-    'käännöskirjallisuus': {value: 'käännökset', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1044'}
+    kertomakirjallisuus: { value: 'kertomakirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s352' },
+    lastenkirjallisuus: { value: 'lastenkirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1181' },
+    nuortenkirjallisuus: { value: 'nuortenkirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s168' },
+    sadut: { value: 'sadut', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1165' },
+    päiväkirjaromaanit: { value: 'päiväkirjaromaanit', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s566' },
+    kauhukirjallisuus: { value: 'kauhukirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s690' },
+    jännityskirjallisuus: { value: 'jännityskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s382' },
+    seikkailukirjallisuus: { value: 'seikkailukirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s905' },
+    'elämäntaito-oppaat': { value: 'elämäntaito-oppaat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s222' },
+    muistelmat: { value: 'muistelmat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s286' },
+    elämäkerrat: { value: 'elämäkerrat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1006' },
+    keittokirjat: { value: 'keittokirjat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s392' },
+    rikoskirjallisuus: { value: 'rikoskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s911' },
+    fantasiakirjallisuus: { value: 'fantasiakirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1140' },
+    tieteiskirjallisuus: { value: 'tieteiskirjallisuus', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s418' },
+    runot: { value: 'runot', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1150' },
+    harjoituskirjat: { value: 'harjoituskirjat', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s943' },
+    käännöskirjallisuus: { value: 'käännökset', urn: 'http://urn.fi/URN:NBN:fi:au:slm:s1044' },
   };
 
   return Object.keys(ysoToSlmMap).includes(subjectWord) ? ysoToSlmMap[subjectWord] : null;

@@ -10,19 +10,25 @@ export function generate005Common(dateInformation) {
 
   // Not extensive list of different formats, but should be close enough to filter and map most common values
   const dateFormatMap = [
-    {regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}$/u, format: (v) => `${v}000000.0`}, // YYYYMMDD
-    {regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d$/u, format: (v) => `${v.replace('T', '')}00.0`}, // YYYYMMDDTHHMM
-    {regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d[0-5]{1}\d$/u, format: (v) => `${v.replace('T', '')}.0`}, // YYYYMMDDTHHMMSS
-    {regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d[0-5]{1}\d\.\d$/u, format: (value) => value} // YYYYMMDDTHHMMSS.Z
+    { regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}$/u, format: (v) => `${v}000000.0` }, // YYYYMMDD
+    {
+      regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d$/u,
+      format: (v) => `${v.replace('T', '')}00.0`,
+    }, // YYYYMMDDTHHMM
+    {
+      regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d[0-5]{1}\d$/u,
+      format: (v) => `${v.replace('T', '')}.0`,
+    }, // YYYYMMDDTHHMMSS
+    { regex: /^(?:19|20)\d{2}[01]{1}\d[0-3]{1}\d{1}T[0-2]{1}\d[0-5]{1}\d[0-5]{1}\d\.\d$/u, format: (value) => value }, // YYYYMMDDTHHMMSS.Z
   ];
 
   // Find the format given date information is in. If it's not in list of supported formats, do not generate field.
-  const dateFormat = dateFormatMap.find(format => format.regex.test(dateInformation));
+  const dateFormat = dateFormatMap.find((format) => format.regex.test(dateInformation));
 
   if (!dateFormat) {
     return null;
   }
 
   const formattedDate = dateFormat.format(dateInformation);
-  return {tag: '005', value: formattedDate};
+  return { tag: '005', value: formattedDate };
 }

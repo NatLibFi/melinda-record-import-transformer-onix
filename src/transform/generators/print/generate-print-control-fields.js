@@ -1,7 +1,12 @@
-import {DateTime} from 'luxon';
+import { DateTime } from 'luxon';
 
-import {getPublishingDates, hasIllustrations, isComic, isText} from '../../product-utils.js';
-import {getF008BookGenre, getF008Language, getF008PublicationCountry, getF008TargetAudience} from '../../record-utils.js';
+import { getPublishingDates, hasIllustrations, isComic, isText } from '../../product-utils.js';
+import {
+  getF008BookGenre,
+  getF008Language,
+  getF008PublicationCountry,
+  getF008TargetAudience,
+} from '../../record-utils.js';
 
 /**
  * Generate Leader field for record with print type. Note the field is static.
@@ -10,7 +15,6 @@ import {getF008BookGenre, getF008Language, getF008PublicationCountry, getF008Tar
 export function generateLeaderPrint() {
   return '00000nam a22000008i 4500';
 }
-
 
 /**
  * Generate 008 for record with print type.
@@ -24,7 +28,7 @@ export function generate008Print(onixConversionConfiguration, valueInterface) {
   // Shared between formats
   const date = DateTime.now().toFormat('yyMMdd'); // 00-05
   const publicationDateType = 's'; // 06
-  const [earliestPublishingDate = {year: '||||'}] = getPublishingDates(valueInterface); // 07-10
+  const [earliestPublishingDate = { year: '||||' }] = getPublishingDates(valueInterface); // 07-10
   const publicationYear2 = '    '; // 11-14
   const publicationCountry = getF008PublicationCountry(valueInterface); // 15-17
   const language = getF008Language(valueInterface, onixConversionConfiguration.languageSanityCheck); // 35-37
@@ -37,5 +41,5 @@ export function generate008Print(onixConversionConfiguration, valueInterface) {
 
   const value = `${date}${publicationDateType}${earliestPublishingDate.year}${publicationYear2}${publicationCountry} ${illustrations}${targetAudience}|${content}|||||${subjectSchemeName}|${language}||`;
 
-  return [{tag: '008', value}];
+  return [{ tag: '008', value }];
 }

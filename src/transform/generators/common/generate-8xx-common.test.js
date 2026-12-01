@@ -1,16 +1,26 @@
 import assert from 'node:assert';
 
-import {Settings} from 'luxon';
-
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
+import { MarcRecord } from '@natlibfi/marc-record';
+import { Settings } from 'luxon';
 
-import {generate884Common} from './generate-8xx-common.js';
-import {MarcRecord} from '@natlibfi/marc-record';
+import { TEST_START_DATE } from '../../../test-constants.js';
 
-import {TEST_START_DATE} from '../../../test-constants.js';
+import { generate884Common } from './generate-8xx-common.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'common', 'generate-8xx-common'];
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'common',
+  'generate-8xx-common',
+];
 
 // Run tests
 generate884CommonTests();
@@ -23,16 +33,16 @@ function generate884CommonTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
+      failWhenNotFound: true,
     },
     hooks: {
       beforeEach: () => {
         Settings.now = () => new Date(TEST_START_DATE);
-      }
-    }
+      },
+    },
   });
 
-  async function callback({getFixture, onixConversionConfiguration, expectedError}) {
+  async function callback({ getFixture, onixConversionConfiguration, expectedError }) {
     // Note: this field does not require input.xml but instead field is generated for empty marc record in tests always
     const testRecord = new MarcRecord();
 

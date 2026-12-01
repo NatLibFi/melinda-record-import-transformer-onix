@@ -1,13 +1,14 @@
 import assert from 'node:assert';
-import {describe, it} from 'node:test';
-import {generate005Common} from './generate-common-control-fields.js';
+import { describe, it } from 'node:test';
+
+import { generate005Common } from './generate-common-control-fields.js';
 
 describe('generate005Common', () => {
   it('generates correct f005 for date value in format YYYYMMDD', () => {
     const sentDate = '20251128';
 
     const result = generate005Common(sentDate);
-    const expectedOutput = {tag: '005', value: '20251128000000.0'};
+    const expectedOutput = { tag: '005', value: '20251128000000.0' };
 
     assert.deepStrictEqual(result, expectedOutput);
   });
@@ -16,7 +17,7 @@ describe('generate005Common', () => {
     const sentDate = '20251128T0900';
 
     const result = generate005Common(sentDate);
-    const expectedOutput = {tag: '005', value: '20251128090000.0'};
+    const expectedOutput = { tag: '005', value: '20251128090000.0' };
 
     assert.deepStrictEqual(result, expectedOutput);
   });
@@ -25,7 +26,7 @@ describe('generate005Common', () => {
     const sentDate = '20251128T090010';
 
     const result = generate005Common(sentDate);
-    const expectedOutput = {tag: '005', value: '20251128090010.0'};
+    const expectedOutput = { tag: '005', value: '20251128090010.0' };
 
     assert.deepStrictEqual(result, expectedOutput);
   });
@@ -34,7 +35,7 @@ describe('generate005Common', () => {
     const sentDate = '20251128T090010.1';
 
     const result = generate005Common(sentDate);
-    const expectedOutput = {tag: '005', value: '20251128T090010.1'};
+    const expectedOutput = { tag: '005', value: '20251128T090010.1' };
 
     assert.deepStrictEqual(result, expectedOutput);
   });

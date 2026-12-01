@@ -1,5 +1,5 @@
-import {Parser} from 'xml2js';
 import xmlFlow from 'xml-flow';
+import { Parser } from 'xml2js';
 
 /**
  * Convert XML found element to object format using combination of xml-flow and xml2js utilities.
@@ -28,7 +28,7 @@ export function convertXml(xmlElement) {
 export function parseSender(headerInfo) {
   return {
     name: headerInfo?.Header?.Sender?.[0]?.SenderName?.[0],
-    sentTime: headerInfo?.Header?.SentDateTime?.[0]
+    sentTime: headerInfo?.Header?.SentDateTime?.[0],
   };
 }
 
@@ -38,7 +38,7 @@ export function parseSender(headerInfo) {
  * @returns {{getValue: Function, getValues: Function}} Object containing getValue and getValues functions for the given Product.
  */
 export function createValueInterface(record) {
-  return {getValue, getValues, getRecord};
+  return { getValue, getValues, getRecord };
 
   /**
    * Debugging function to retrieve the record which is interfaced
