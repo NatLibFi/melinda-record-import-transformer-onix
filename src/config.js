@@ -1,6 +1,4 @@
-import { readEnvironmentVariable } from '@natlibfi/melinda-commons';
-
-import { parseBoolean } from './utils/misc-utils.js';
+import { parseBoolean, readEnvironmentVariable } from './utils/misc-utils.js';
 
 // Melinda Record Import handler configuration
 const abortOnInvalidRecords = readEnvironmentVariable('ABORT_ON_INVALID_RECORDS', {

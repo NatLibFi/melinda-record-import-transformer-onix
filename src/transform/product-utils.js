@@ -199,16 +199,16 @@ export function isComic(valueInterface) {
   }
 }
 
-export function isSimplifiedLanguageEdition(valueInterface) {
+export function isEasyToReadEdition(valueInterface) {
   /*
   Onix Code Lists:  List 21: Edition type code
   https://ns.editeur.org/onix/en/21
 
-  SMP | Simplified language edition
+  ETR | Easy-to-read edition
   */
 
   const editionTypes = valueInterface.getValues('DescriptiveDetail', 'EditionType');
-  if (editionTypes.includes('SMP')) {
+  if (editionTypes.includes('ETR')) {
     return true;
   }
 
@@ -218,6 +218,18 @@ export function isSimplifiedLanguageEdition(valueInterface) {
     .filter((v) => v);
 
   return titleTexts.some((titleText) => titleText.includes('(selkokirja)'));
+}
+
+export function isSimplifiedLanguageEdition(valueInterface) {
+  /*
+  Onix Code Lists:  List 21: Edition type code
+  https://ns.editeur.org/onix/en/21
+
+  SMP | Simplified language edition
+  */
+
+  const editionTypes = valueInterface.getValues('DescriptiveDetail', 'EditionType');
+  return editionTypes.includes('SMP');
 }
 
 /**

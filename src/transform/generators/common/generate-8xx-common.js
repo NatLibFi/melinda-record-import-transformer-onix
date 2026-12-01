@@ -1,8 +1,9 @@
 import { createHash } from 'crypto';
 
 import { MarcRecord } from '@natlibfi/marc-record';
-import { clone } from '@natlibfi/melinda-commons';
 import { DateTime } from 'luxon';
+
+import { clone } from '../../../utils/misc-utils.js';
 
 /**
  * Generates 884 field for print and electronical records. Field contains hash value calculated from the given marc record.
