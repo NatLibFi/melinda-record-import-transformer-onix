@@ -18,6 +18,10 @@
       {
         "code": "2",
         "value": "sapdv"
+      },
+      {
+        "code": "7",
+        "value": "(dpeaa)kustantaja"
       }
     ]
   },
@@ -40,6 +44,10 @@
       {
         "code": "2",
         "value": "sapdv"
+      },
+      {
+        "code": "7",
+        "value": "(dpeaa)kustantaja"
       }
     ]
   }
