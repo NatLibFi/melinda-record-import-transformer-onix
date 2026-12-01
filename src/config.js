@@ -1,4 +1,4 @@
-import { readEnvironmentVariable } from '@natlibfi/melinda-backend-commons';
+import { readEnvironmentVariable } from '@natlibfi/melinda-commons';
 
 import { parseBoolean } from './utils/misc-utils.js';
 
