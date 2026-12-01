@@ -290,7 +290,7 @@
           },
           {
             "code": "k",
-            "value": "MELINDA-foo:329190aecb230c0821f19b19c764faeec525b33b08d65a7d22419045fc9cdb67"
+            "value": "MELINDA-foo:cb963ff426657c46fd22dbef284ead7c11abe7c6be0ad5fc875d6ae44111123d"
           },
           {
             "code": "q",
@@ -337,9 +337,7 @@
   {
     "failed": true,
     "title": "Esimerkkinimeke",
-    "standardIdentifiers": [
-      "978-951-51-7470-3"
-    ],
+    "standardIdentifiers": ["978-951-51-7470-3"],
     "message": "Record has already been processed once within the current process (not allowing duplicates)."
   }
 ]

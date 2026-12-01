@@ -1,6 +1,6 @@
-import {getAllValuesInContext, getFirstValueInContext, hasAttribute} from '../../../utils/data-utils.js';
-import {filterByFirstValue, getPublishingDates, isProductAbandoned} from '../../product-utils.js';
-import {removeTags} from '../../record-utils.js';
+import { getAllValuesInContext, getFirstValueInContext, hasAttribute } from '../../../utils/data-utils.js';
+import { filterByFirstValue, getPublishingDates, isProductAbandoned } from '../../product-utils.js';
+import { removeTags } from '../../record-utils.js';
 
 /**
  * Generates f500 for print and electronical records. Note this function is wrapper for multiple different type of f500 generators.
@@ -16,7 +16,13 @@ export function generate500Common(onixConversionConfiguration, valueInterface) {
   const marvelNoteFields = generate500MarvelNote(onixConversionConfiguration, valueInterface);
   const aiContributorNote = generate500AiContributorNote(onixConversionConfiguration, valueInterface);
 
-  return cancellationNoteFields.concat(editionNoteFields, informationTypeNoteFields, disneyNoteFields, marvelNoteFields, aiContributorNote);
+  return cancellationNoteFields.concat(
+    editionNoteFields,
+    informationTypeNoteFields,
+    disneyNoteFields,
+    marvelNoteFields,
+    aiContributorNote,
+  );
 }
 
 /**
@@ -27,9 +33,7 @@ export function generate500Common(onixConversionConfiguration, valueInterface) {
  */
 function generate500CancellationNote(_onixConversionConfiguration, valueInterface) {
   if (isProductAbandoned(valueInterface)) {
-    return [
-      {tag: '500', subfields: [{code: 'a', value: 'Ei ilmesty.'}]},
-    ];
+    return [{ tag: '500', subfields: [{ code: 'a', value: 'Ei ilmesty.' }] }];
   }
 
   return [];
@@ -47,7 +51,9 @@ function generate500EditionNote(_onixConversionConfiguration, valueInterface) {
 
   // getPublishingDates only deduplicate entries with same role
   // this disallows same year from appearing multiple times within the f500 regarding additional editions
-  const validatedAdditionalPublishingDates = additionalPublishingDates.filter(({year}) => year !== latestPublishingDate.year);
+  const validatedAdditionalPublishingDates = additionalPublishingDates.filter(
+    ({ year }) => year !== latestPublishingDate.year,
+  );
 
   if (validatedAdditionalPublishingDates.length === 0) {
     return [];
@@ -64,13 +70,11 @@ function generate500EditionNote(_onixConversionConfiguration, valueInterface) {
   const otherPublishingDates = validatedAdditionalPublishingDates.slice(0, -1);
 
   const editionString = editionNumber ? `${editionNumber}. painos ` : '';
-  const otherPublishingDatesYearString = otherPublishingDates
-    .map(({year}) => `${year}. - `)
-    .join('');
+  const otherPublishingDatesYearString = otherPublishingDates.map(({ year }) => `${year}. - `).join('');
 
   const additionalEditionYearsString = `${otherPublishingDatesYearString}${editionString}${lastAdditionalPublishingDateString}.`;
 
-  return [{tag: '500', subfields: [{code: 'a', value: `Lisäpainokset: ${additionalEditionYearsString}`}]}];
+  return [{ tag: '500', subfields: [{ code: 'a', value: `Lisäpainokset: ${additionalEditionYearsString}` }] }];
 }
 
 /**
@@ -89,13 +93,10 @@ function generate500InformationTypeNote(onixConversionConfiguration, valueInterf
   03 | Notification confirmed on publication | Use for a complete record issued to confirm advance information at or just before actual publication date, usually from the book-in-hand, or for a complete record issued at any later date
   */
 
-  const {
-    isLegalDeposit,
-    notificationName
-  } = onixConversionConfiguration;
+  const { isLegalDeposit, notificationName } = onixConversionConfiguration;
 
   if (isLegalDeposit) {
-    return [{tag: '500', subfields: [{code: 'a', value: 'Koneellisesti tuotettu tietue.'}]}];
+    return [{ tag: '500', subfields: [{ code: 'a', value: 'Koneellisesti tuotettu tietue.' }] }];
   }
 
   const notificationType = valueInterface.getValue('NotificationType');
@@ -104,12 +105,14 @@ function generate500InformationTypeNote(onixConversionConfiguration, valueInterf
 
   if (isEarlyNotification) {
     const earlyNotificationNote = notificationName ? `Ennakkotieto / ${notificationName}.` : 'Ennakkotieto.';
-    return [{tag: '500', subfields: [{code: 'a', value: earlyNotificationNote}]}];
+    return [{ tag: '500', subfields: [{ code: 'a', value: earlyNotificationNote }] }];
   }
 
   if (isAdvancedNotification) {
-    const advancedNotificationNote = notificationName ? `Tarkistettu ennakkotieto / ${notificationName}.` : 'Tarkistettu ennakkotieto.';
-    return [{tag: '500', subfields: [{code: 'a', value: advancedNotificationNote}]}];
+    const advancedNotificationNote = notificationName
+      ? `Tarkistettu ennakkotieto / ${notificationName}.`
+      : 'Tarkistettu ennakkotieto.';
+    return [{ tag: '500', subfields: [{ code: 'a', value: advancedNotificationNote }] }];
   }
 
   return [];
@@ -125,15 +128,15 @@ function generate500WaltDisneyNote(_onixConversionConfiguration, valueInterface)
   const disneyNameForms = ['disney', 'disney, walt'];
 
   const contributors = valueInterface.getValues('DescriptiveDetail', 'Contributor');
-  const contributorNameContainsDisney = contributors.some(contributor => {
+  const contributorNameContainsDisney = contributors.some((contributor) => {
     const personNameInverted = getFirstValueInContext(contributor, 'PersonNameInverted');
     const corporateName = getFirstValueInContext(contributor, 'CorporateName');
 
     const processedNames = [personNameInverted, corporateName]
-      .filter(v => typeof v === 'string') // Drop nulls
-      .map(nameform => nameform.toLowerCase());
+      .filter((v) => typeof v === 'string') // Drop nulls
+      .map((nameform) => nameform.toLowerCase());
 
-    return processedNames.some(processedName => disneyNameForms.includes(processedName));
+    return processedNames.some((processedName) => disneyNameForms.includes(processedName));
   });
 
   if (contributorNameContainsDisney) {
@@ -141,10 +144,10 @@ function generate500WaltDisneyNote(_onixConversionConfiguration, valueInterface)
       {
         tag: '500',
         subfields: [
-          {code: 'a', value: 'Walt Disney -tuotantoa.'},
-          {code: '9', value: 'FENNI<KEEP>'}
-        ]
-      }
+          { code: 'a', value: 'Walt Disney -tuotantoa.' },
+          { code: '9', value: 'FENNI<KEEP>' },
+        ],
+      },
     ];
   }
 
@@ -171,7 +174,7 @@ function generate500AiContributorNote(_onixConversionConfiguration, valueInterfa
   09 | AI (Artificial intelligence)
   */
   const contributors = valueInterface.getValues('DescriptiveDetail', 'Contributor');
-  const hasAiContributor = contributors.some(contributor => {
+  const hasAiContributor = contributors.some((contributor) => {
     const roleCodes = getAllValuesInContext(contributor, 'ContributorRole');
     const hasAuthorRole = roleCodes.includes('A01');
     if (!hasAuthorRole) {
@@ -191,10 +194,10 @@ function generate500AiContributorNote(_onixConversionConfiguration, valueInterfa
     {
       tag: '500',
       subfields: [
-        {code: 'a', value: 'Sisällön luomisessa on käytetty tekoälyä.'},
-        {code: '9', value: 'FENNI<KEEP>'}
-      ]
-    }
+        { code: 'a', value: 'Sisällön luomisessa on käytetty tekoälyä.' },
+        { code: '9', value: 'FENNI<KEEP>' },
+      ],
+    },
   ];
 }
 
@@ -208,15 +211,15 @@ function generate500MarvelNote(_onixConversionConfiguration, valueInterface) {
   const marvelNameForms = ['marvel'];
 
   const contributors = valueInterface.getValues('DescriptiveDetail', 'Contributor');
-  const contributorNameContainsMarvel = contributors.some(contributor => {
+  const contributorNameContainsMarvel = contributors.some((contributor) => {
     const personNameInverted = getFirstValueInContext(contributor, 'PersonNameInverted');
     const corporateName = getFirstValueInContext(contributor, 'CorporateName');
 
     const processedNames = [personNameInverted, corporateName]
-      .filter(v => typeof v === 'string') // For toLowerCase to not ever fail
-      .map(nameform => nameform.toLowerCase());
+      .filter((v) => typeof v === 'string') // For toLowerCase to not ever fail
+      .map((nameform) => nameform.toLowerCase());
 
-    return processedNames.some(processedName => marvelNameForms.includes(processedName));
+    return processedNames.some((processedName) => marvelNameForms.includes(processedName));
   });
 
   if (contributorNameContainsMarvel) {
@@ -224,10 +227,10 @@ function generate500MarvelNote(_onixConversionConfiguration, valueInterface) {
       {
         tag: '500',
         subfields: [
-          {code: 'a', value: 'Marvel-tuotantoa.'},
-          {code: '9', value: 'FENNI<KEEP>'}
-        ]
-      }
+          { code: 'a', value: 'Marvel-tuotantoa.' },
+          { code: '9', value: 'FENNI<KEEP>' },
+        ],
+      },
     ];
   }
 
@@ -248,9 +251,13 @@ export function generate511Common(_onixConversionConfiguration, valueInterface) 
   E07 | Read by | Reader of recorded text, as in an audiobook
   */
 
-  const readers = valueInterface.getValues('DescriptiveDetail', 'Contributor')
-    .filter(contributor => filterByFirstValue(contributor, 'ContributorRole', ['E07']) && hasAttribute(contributor, 'PersonName'))
-    .map(contributor => getFirstValueInContext(contributor, 'PersonName'));
+  const readers = valueInterface
+    .getValues('DescriptiveDetail', 'Contributor')
+    .filter(
+      (contributor) =>
+        filterByFirstValue(contributor, 'ContributorRole', ['E07']) && hasAttribute(contributor, 'PersonName'),
+    )
+    .map((contributor) => getFirstValueInContext(contributor, 'PersonName'));
 
   if (readers.length === 0) {
     return [];
@@ -262,9 +269,8 @@ export function generate511Common(_onixConversionConfiguration, valueInterface) 
     {
       tag: '511',
       ind1: '0',
-      subfields:
-        [{code: 'a', value: `${prefix}: ${readers.join(', ')}.`}]
-    }
+      subfields: [{ code: 'a', value: `${prefix}: ${readers.join(', ')}.` }],
+    },
   ];
 }
 
@@ -288,29 +294,29 @@ export function generate520Common(_onixConversionConfiguration, valueInterface) 
   00 | Unrestricted
   */
 
-  const collateralDetailTexts = valueInterface.getValues('CollateralDetail', 'TextContent')
-    .filter(textContent => {
+  const collateralDetailTexts = valueInterface
+    .getValues('CollateralDetail', 'TextContent')
+    .filter((textContent) => {
       const properTextType = filterByFirstValue(textContent, 'TextType', ['03']);
       const properAudience = filterByFirstValue(textContent, 'ContentAudience', ['00']);
       const hasText = hasAttribute(textContent, 'Text');
 
       return properTextType && hasText && properAudience;
     })
-    .map(textContent => {
+    .map((textContent) => {
       // Note: if textformat="02" is defined, the universal getter returns object as of now
       const textValue = getFirstValueInContext(textContent, 'Text');
       return typeof textValue === 'object' ? textValue._ : textValue;
     })
-    .filter(v => typeof v === 'string' && v.length > 0);
+    .filter((v) => typeof v === 'string' && v.length > 0);
 
   if (collateralDetailTexts.length === 0) {
     return [];
   }
 
-  return collateralDetailTexts.map(text => ({
+  return collateralDetailTexts.map((text) => ({
     tag: '520',
-    subfields:
-      [{code: 'a', value: `${removeTags(text)}.`}]
+    subfields: [{ code: 'a', value: `${removeTags(text)}.` }],
   }));
 }
 
@@ -336,13 +342,18 @@ export function generate594Common(onixConversionConfiguration, valueInterface) {
 function generate594CancellationNote(_onixConversionConfiguration, valueInterface) {
   if (isProductAbandoned(valueInterface)) {
     return [
-      {tag: '594', subfields: [{code: 'a', value: 'Ei ilmesty'}, {code: '5', value: 'FENNI'}]}
+      {
+        tag: '594',
+        subfields: [
+          { code: 'a', value: 'Ei ilmesty' },
+          { code: '5', value: 'FENNI' },
+        ],
+      },
     ];
   }
 
   return [];
 }
-
 
 /**
  * Generate f594 for information type note (e.g., early notification, advanced notification, etc.)
@@ -360,13 +371,18 @@ function generate594InformationTypeNote(onixConversionConfiguration, valueInterf
   03 | Notification confirmed on publication | Use for a complete record issued to confirm advance information at or just before actual publication date, usually from the book-in-hand, or for a complete record issued at any later date
   */
 
-  const {
-    isLegalDeposit,
-    notificationName
-  } = onixConversionConfiguration;
+  const { isLegalDeposit, notificationName } = onixConversionConfiguration;
 
   if (isLegalDeposit) {
-    return [{tag: '594', subfields: [{code: 'a', value: 'Koneellisesti tuotettu tietue'}, {code: '5', value: 'FENNI'}]}];
+    return [
+      {
+        tag: '594',
+        subfields: [
+          { code: 'a', value: 'Koneellisesti tuotettu tietue' },
+          { code: '5', value: 'FENNI' },
+        ],
+      },
+    ];
   }
 
   const notificationType = valueInterface.getValue('NotificationType');
@@ -375,12 +391,30 @@ function generate594InformationTypeNote(onixConversionConfiguration, valueInterf
 
   if (isEarlyNotification) {
     const earlyNotificationNote = notificationName ? `Ennakkotieto / ${notificationName}` : 'Ennakkotieto';
-    return [{tag: '594', subfields: [{code: 'a', value: earlyNotificationNote}, {code: '5', value: 'FENNI'}]}];
+    return [
+      {
+        tag: '594',
+        subfields: [
+          { code: 'a', value: earlyNotificationNote },
+          { code: '5', value: 'FENNI' },
+        ],
+      },
+    ];
   }
 
   if (isAdvancedNotification) {
-    const advancedNotificationNote = notificationName ? `Tarkistettu ennakkotieto / ${notificationName}` : 'Tarkistettu ennakkotieto';
-    return [{tag: '594', subfields: [{code: 'a', value: advancedNotificationNote}, {code: '5', value: 'FENNI'}]}];
+    const advancedNotificationNote = notificationName
+      ? `Tarkistettu ennakkotieto / ${notificationName}`
+      : 'Tarkistettu ennakkotieto';
+    return [
+      {
+        tag: '594',
+        subfields: [
+          { code: 'a', value: advancedNotificationNote },
+          { code: '5', value: 'FENNI' },
+        ],
+      },
+    ];
   }
 
   return [];

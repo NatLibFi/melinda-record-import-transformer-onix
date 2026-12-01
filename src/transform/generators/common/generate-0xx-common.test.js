@@ -1,7 +1,26 @@
-import {generateFieldGeneratorTest} from '../../../utils/test-utils.js';
-import {generate020Common, generate024Common, generate040Common, generate041Common, generate042Common, generate084Common} from './generate-0xx-common.js';
+import { generateFieldGeneratorTest } from '../../../utils/test-utils.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'common', 'generate-0xx-common'];
+import {
+  generate020Common,
+  generate024Common,
+  generate040Common,
+  generate041Common,
+  generate042Common,
+  generate084Common,
+} from './generate-0xx-common.js';
+
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'common',
+  'generate-0xx-common',
+];
 
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-020-common'), generate020Common);
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-024-common'), generate024Common);

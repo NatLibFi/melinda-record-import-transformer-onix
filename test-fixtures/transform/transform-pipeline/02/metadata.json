@@ -2,14 +2,10 @@
   "description": "Pipeline emits record with failed:true when filter throws error",
   "transformationPipelineConfig": {
     "filterConfiguration": {
-      "applyFilters": [
-        "filterByProductForm"
-      ],
+      "applyFilters": ["filterByProductForm"],
       "settings": {
         "filterByProductForm": {
-          "allowRecordTypes": [
-            "print"
-          ]
+          "allowRecordTypes": ["print"]
         }
       }
     },

@@ -9,7 +9,7 @@ export function parseBoolean(value) {
   }
 
   if (Number.isNaN(Number(value))) {
-    return value.length > 0 && !(/^(?:false)$/ui).test(value);
+    return value.length > 0 && !/^(?:false)$/iu.test(value);
   }
 
   return Boolean(Number(value));
@@ -31,7 +31,10 @@ export function clone(o) {
  * Original source license (MIT): https://github.com/NatLibFi/melinda-backend-commons-js/blob/89907feb25dc2aefadb08a189ff3ef7594ddbf16/LICENSE.txt
  * Original source copyright: Copyright (c) 2022-present University Of Helsinki (The National Library Of Finland)
  */
-export function readEnvironmentVariable(name, { defaultValue = undefined, hideDefault = false, format = v => v } = {}) {
+export function readEnvironmentVariable(
+  name,
+  { defaultValue = undefined, hideDefault = false, format = (v) => v } = {},
+) {
   if (process.env[name] === undefined) {
     if (defaultValue === undefined) {
       throw new Error(`Mandatory environment variable missing: ${name}`);
@@ -43,7 +46,10 @@ export function readEnvironmentVariable(name, { defaultValue = undefined, hideDe
 
     const defaultValuePrintable = typeof defaultValue === 'object' ? JSON.stringify(defaultValue) : defaultValue;
 
-    console.error(`No environment variable set for ${name}, using default value: ${hideDefault ? '[hidden]' : defaultValuePrintable}`); // eslint-disable-line no-console
+    // eslint-disable-next-line no-console
+    console.error(
+      `No environment variable set for ${name}, using default value: ${hideDefault ? '[hidden]' : defaultValuePrintable}`,
+    );
     return defaultValue;
   }
 

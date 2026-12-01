@@ -1,7 +1,17 @@
-import {ELECTRONIC_AUDIO_FORMATS} from '../../../constants.js';
-import {getFirstValueInContext, hasAttribute} from '../../../utils/data-utils.js';
-import {filterByFirstValue, getIsbn, getIsmn, getOnlineTextFormat, getProductTitleLanguage, isAudio, isPrintText, isTranslation} from '../../product-utils.js';
-import {getForeignLanguageTextbookLanguage, translatePrintProductForm} from '../../record-utils.js';
+import { ELECTRONIC_AUDIO_FORMATS } from '../../../constants.js';
+
+import { getFirstValueInContext, hasAttribute } from '../../../utils/data-utils.js';
+import {
+  filterByFirstValue,
+  getIsbn,
+  getIsmn,
+  getOnlineTextFormat,
+  getProductTitleLanguage,
+  isAudio,
+  isPrintText,
+  isTranslation,
+} from '../../product-utils.js';
+import { getForeignLanguageTextbookLanguage, translatePrintProductForm } from '../../record-utils.js';
 
 /**
  * Generates field 020 for record of print and electronic type from valid ISBN-13 or ISBN-10.
@@ -11,19 +21,24 @@ import {getForeignLanguageTextbookLanguage, translatePrintProductForm} from '../
  * @returns {import('../../../types.js').DataField[]} Empty array or array with field 020
  */
 export function generate020Common(_onixConversionConfiguration, valueInterface) {
-  const {isbn13, isbn10} = getIsbn(valueInterface);
+  const { isbn13, isbn10 } = getIsbn(valueInterface);
   let subfieldQ = getSubfieldQValue(valueInterface);
 
   const generatorIsbnValues = isbn13.length > 0 ? isbn13 : isbn10;
 
-  return generatorIsbnValues.map(isbn => {
+  return generatorIsbnValues.map((isbn) => {
     if (subfieldQ) {
-      return {tag: '020', subfields: [{code: 'a', value: isbn}, {code: 'q', value: subfieldQ}]};
+      return {
+        tag: '020',
+        subfields: [
+          { code: 'a', value: isbn },
+          { code: 'q', value: subfieldQ },
+        ],
+      };
     }
 
-    return {tag: '020', subfields: [{code: 'a', value: isbn}]};
+    return { tag: '020', subfields: [{ code: 'a', value: isbn }] };
   });
-
 
   /**
    * Getter for f020 $q that is based on item type
@@ -50,17 +65,24 @@ export function generate020Common(_onixConversionConfiguration, valueInterface) 
  * @returns {import('../../../types.js').DataField[]} Empty array or array with field 024
  */
 export function generate024Common(_onixConversionConfiguration, valueInterface) {
-  const {ismn10, ismn13} = getIsmn(valueInterface);
+  const { ismn10, ismn13 } = getIsmn(valueInterface);
   let subfieldQ = getSubfieldQValue(valueInterface);
 
   const generatorIsmnValues = ismn13.length > 0 ? ismn13 : ismn10;
 
-  return generatorIsmnValues.map(ismn => {
+  return generatorIsmnValues.map((ismn) => {
     if (subfieldQ) {
-      return {tag: '024', ind1: '2', subfields: [{code: 'a', value: ismn}, {code: 'q', value: subfieldQ}]};
+      return {
+        tag: '024',
+        ind1: '2',
+        subfields: [
+          { code: 'a', value: ismn },
+          { code: 'q', value: subfieldQ },
+        ],
+      };
     }
 
-    return {tag: '024', ind1: '2', subfields: [{code: 'a', value: ismn}]};
+    return { tag: '024', ind1: '2', subfields: [{ code: 'a', value: ismn }] };
   });
 
   /**
@@ -89,21 +111,22 @@ export function generate024Common(_onixConversionConfiguration, valueInterface) 
  */
 // eslint-disable-next-line no-unused-vars
 export function generate040Common(onixConversionConfiguration, _valueInterface) {
-  const {isLegalDeposit, isilIdentifier} = onixConversionConfiguration;
+  const { isLegalDeposit, isilIdentifier } = onixConversionConfiguration;
   const commonSubfields = [
-    {code: 'b', value: 'fin'},
-    {code: 'e', value: 'rda'},
-    {code: 'd', value: 'FI-NL'}
+    { code: 'b', value: 'fin' },
+    { code: 'e', value: 'rda' },
+    { code: 'd', value: 'FI-NL' },
   ];
 
   // $a is generated only for material that is not legal deposit if isil identifier is available
-  const subfields = isLegalDeposit || !isilIdentifier ? commonSubfields : [{code: 'a', value: isilIdentifier}, ...commonSubfields];
+  const subfields =
+    isLegalDeposit || !isilIdentifier ? commonSubfields : [{ code: 'a', value: isilIdentifier }, ...commonSubfields];
 
   return [
     {
       tag: '040',
-      subfields
-    }
+      subfields,
+    },
   ];
 }
 
@@ -123,7 +146,7 @@ export function generate041Common(onixConversionConfiguration, valueInterface) {
   02 | Original language of a translated text
   */
 
-  const {languageSanityCheck} = onixConversionConfiguration;
+  const { languageSanityCheck } = onixConversionConfiguration;
   const detectedTitleLanguage = getProductTitleLanguage(valueInterface);
 
   const languageInformation = valueInterface.getValues('DescriptiveDetail', 'Language');
@@ -131,13 +154,21 @@ export function generate041Common(onixConversionConfiguration, valueInterface) {
   // Filter fields with LanguageRole 01 and 02 separately
   // LanguageRole01 values are filtered based on language sanity check if it's enabled
   const languageRole01Language = languageInformation
-    .filter(languageInformation => filterByFirstValue(languageInformation, 'LanguageRole', ['01']) && hasAttribute(languageInformation, 'LanguageCode'))
-    .map(languageInformation => getFirstValueInContext(languageInformation, 'LanguageCode'))
-    .filter(language => !languageSanityCheck || languageIsSane(language, detectedTitleLanguage));
+    .filter(
+      (languageInformation) =>
+        filterByFirstValue(languageInformation, 'LanguageRole', ['01']) &&
+        hasAttribute(languageInformation, 'LanguageCode'),
+    )
+    .map((languageInformation) => getFirstValueInContext(languageInformation, 'LanguageCode'))
+    .filter((language) => !languageSanityCheck || languageIsSane(language, detectedTitleLanguage));
 
   const languageRole02Language = languageInformation
-    .filter(languageInformation => filterByFirstValue(languageInformation, 'LanguageRole', ['02']) && hasAttribute(languageInformation, 'LanguageCode'))
-    .map(languageInformation => getFirstValueInContext(languageInformation, 'LanguageCode'));
+    .filter(
+      (languageInformation) =>
+        filterByFirstValue(languageInformation, 'LanguageRole', ['02']) &&
+        hasAttribute(languageInformation, 'LanguageCode'),
+    )
+    .map((languageInformation) => getFirstValueInContext(languageInformation, 'LanguageCode'));
 
   const ind1 = isTranslation(valueInterface) ? '1' : '0';
 
@@ -147,14 +178,18 @@ export function generate041Common(onixConversionConfiguration, valueInterface) {
   // Subfield generation
   const mainLangSubfieldCode = isAudio(valueInterface) ? 'd' : 'a';
 
-  const mainLanguageSubfields = languageRole01Language.map(language => ({code: mainLangSubfieldCode, value: language}));
-  const targetLangSubfields = languageTextbookTargetLang ? [{code: mainLangSubfieldCode, value: languageTextbookTargetLang}] : [];
-  const originalLanguageSubfields = languageRole02Language.map(language => ({code: 'h', value: language}));
+  const mainLanguageSubfields = languageRole01Language.map((language) => ({
+    code: mainLangSubfieldCode,
+    value: language,
+  }));
+  const targetLangSubfields = languageTextbookTargetLang
+    ? [{ code: mainLangSubfieldCode, value: languageTextbookTargetLang }]
+    : [];
+  const originalLanguageSubfields = languageRole02Language.map((language) => ({ code: 'h', value: language }));
 
   const subfields = [...targetLangSubfields, ...mainLanguageSubfields, ...originalLanguageSubfields];
 
-  return subfields.length > 0 ? [{tag: '041', ind1, subfields}] : [];
-
+  return subfields.length > 0 ? [{ tag: '041', ind1, subfields }] : [];
 
   /**
    * Validate observed language against language detected from title.
@@ -183,8 +218,8 @@ export function generate042Common(_onixConversionConfiguration, _valueInterface)
   return [
     {
       tag: '042',
-      subfields: [{code: 'a', value: 'finb'}]
-    }
+      subfields: [{ code: 'a', value: 'finb' }],
+    },
   ];
 }
 
@@ -195,7 +230,7 @@ export function generate042Common(_onixConversionConfiguration, _valueInterface)
  * @param {import('../../../types.js').OnixConversionConfiguration} onixConversionConfiguration - configuration for ONIX->MARC21 conversion
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 084
-  */
+ */
 export function generate084Common(onixConversionConfiguration, valueInterface) {
   /*
   Onix codelist: List 27: Subject scheme identifier
@@ -205,15 +240,25 @@ export function generate084Common(onixConversionConfiguration, valueInterface) {
   80 | Fiktiivisen aineiston lisäluokitus | Finnish fiction genre classification. See https://finto.fi/ykl/fi/page/fiktioluokka (in Finnish), https://finto.fi/ykl/sv/page/fiktioluokka (in Swedish), https://finto.fi/ykl/en/page/fiktioluokka (in English)
   */
 
-  const yklFields = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subjectInformation => filterByFirstValue(subjectInformation, 'SubjectSchemeIdentifier', ['66']) && hasAttribute(subjectInformation, 'SubjectCode'))
-    .map(subjectInformation => getFirstValueInContext(subjectInformation, 'SubjectCode'))
+  const yklFields = valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter(
+      (subjectInformation) =>
+        filterByFirstValue(subjectInformation, 'SubjectSchemeIdentifier', ['66']) &&
+        hasAttribute(subjectInformation, 'SubjectCode'),
+    )
+    .map((subjectInformation) => getFirstValueInContext(subjectInformation, 'SubjectCode'))
     .map(generateYklField);
 
-  const fictionGenreFields = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subjectInformation => filterByFirstValue(subjectInformation, 'SubjectSchemeIdentifier', ['80']) && hasAttribute(subjectInformation, 'SubjectHeadingText'))
-    .map(subjectInformation => getFirstValueInContext(subjectInformation, 'SubjectHeadingText'))
-    .filter(subject => subject.length > 1) // Required for value to be able to be capitalized
+  const fictionGenreFields = valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter(
+      (subjectInformation) =>
+        filterByFirstValue(subjectInformation, 'SubjectSchemeIdentifier', ['80']) &&
+        hasAttribute(subjectInformation, 'SubjectHeadingText'),
+    )
+    .map((subjectInformation) => getFirstValueInContext(subjectInformation, 'SubjectHeadingText'))
+    .filter((subject) => subject.length > 1) // Required for value to be able to be capitalized
     .map(generateFictionGenreField);
 
   const fields = [...yklFields, ...fictionGenreFields];
@@ -224,12 +269,11 @@ export function generate084Common(onixConversionConfiguration, valueInterface) {
     return fields;
   }
 
-  fields.forEach(field => {
-    field.subfields = field.subfields.filter(subfield => subfield.code !== '7');
+  fields.forEach((field) => {
+    field.subfields = field.subfields.filter((subfield) => subfield.code !== '7');
   });
 
   return fields;
-
 
   /**
    * Generate f084 with $a subfield from YKL subject
@@ -240,12 +284,12 @@ export function generate084Common(onixConversionConfiguration, valueInterface) {
     return {
       tag: '084',
       subfields: [
-        {code: 'a', value: subject},
-        {code: '2', value: 'ykl'},
-        {code: '7', value: 'Ennakkotieto'}
-      ]
+        { code: 'a', value: subject },
+        { code: '2', value: 'ykl' },
+        { code: '7', value: 'Ennakkotieto' },
+      ],
     };
-  };
+  }
 
   /**
    * Generate f084 with $a subfield from Finnish fiction genre classification subject
@@ -257,10 +301,10 @@ export function generate084Common(onixConversionConfiguration, valueInterface) {
       tag: '084',
       ind1: '9',
       subfields: [
-        {code: 'a', value: subject.charAt(0).toUpperCase() + subject.slice(1)}, // Capitalize value
-        {code: '2', value: 'ykl'},
-        {code: '7', value: 'Ennakkotieto'}
-      ]
+        { code: 'a', value: subject.charAt(0).toUpperCase() + subject.slice(1) }, // Capitalize value
+        { code: '2', value: 'ykl' },
+        { code: '7', value: 'Ennakkotieto' },
+      ],
     };
   }
 }

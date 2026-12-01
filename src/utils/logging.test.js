@@ -1,7 +1,7 @@
 import assert from 'node:assert';
-import {beforeEach, describe, it} from 'node:test';
+import { beforeEach, describe, it } from 'node:test';
 
-import {createApplicationLogger, getApplicationLogger, resetApplicationLogger} from './logging.js';
+import { createApplicationLogger, getApplicationLogger, resetApplicationLogger } from './logging.js';
 
 beforeEach(() => {
   resetApplicationLogger();

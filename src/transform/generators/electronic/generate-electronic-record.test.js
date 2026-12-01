@@ -1,16 +1,16 @@
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import {Settings} from 'luxon';
-
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
+import { Settings } from 'luxon';
 
-import {createValueInterface} from '../../../utils/data-utils.js';
-import {readProduct} from '../../../utils/test-utils.js';
+import { TEST_START_DATE } from '../../../test-constants.js';
+
+import { createValueInterface } from '../../../utils/data-utils.js';
+import { readProduct } from '../../../utils/test-utils.js';
+
 import generateElectronicRecord from './generate-electronic-record.js';
-
-import {TEST_START_DATE} from '../../../test-constants.js';
 
 // Run tests
 generateElectronicRecordTests();
@@ -19,29 +19,43 @@ generateElectronicRecordTests();
 function generateElectronicRecordTests() {
   generateTests({
     callback,
-    path: [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'electronic', 'generate-electronic-record'],
+    path: [
+      import.meta.dirname,
+      '..',
+      '..',
+      '..',
+      '..',
+      'test-fixtures',
+      'transform',
+      'generators',
+      'electronic',
+      'generate-electronic-record',
+    ],
     recurse: false,
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
+      failWhenNotFound: true,
     },
     hooks: {
       beforeEach: () => {
         Settings.now = () => new Date(TEST_START_DATE);
-      }
-    }
+      },
+    },
   });
 
-  async function callback({getFixture, onixConversionConfiguration, sentTime, expectedError}) {
+  async function callback({ getFixture, onixConversionConfiguration, sentTime, expectedError }) {
     const inputRecord = getFixture('input.xml');
 
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
-      assert.throws(() => generateElectronicRecord(onixConversionConfiguration, valueInterface, sentTime), Error(expectedError));
+      assert.throws(
+        () => generateElectronicRecord(onixConversionConfiguration, valueInterface, sentTime),
+        Error(expectedError),
+      );
       return;
     }
 

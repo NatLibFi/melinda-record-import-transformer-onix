@@ -1,6 +1,7 @@
-import {EXTENT_TYPES, EXTENT_UNITS} from '../../../constants.js';
-import {getFirstValueInContext} from '../../../utils/data-utils.js';
-import {hasIllustrations, isComic, isPrintText} from '../../product-utils.js';
+import { EXTENT_TYPES, EXTENT_UNITS } from '../../../constants.js';
+
+import { getFirstValueInContext } from '../../../utils/data-utils.js';
+import { hasIllustrations, isComic, isPrintText } from '../../product-utils.js';
 
 /**
  * Generates field 300 for record with print type
@@ -8,7 +9,7 @@ import {hasIllustrations, isComic, isPrintText} from '../../product-utils.js';
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Empty array or array with field 300 for print record
  */
-// eslint-disable-next-line max-lines-per-function
+
 export function generate300Print(_onixConversionConfiguration, valueInterface) {
   const extentFields = valueInterface.getValues('DescriptiveDetail', 'Extent');
   const measureFields = valueInterface.getValues('DescriptiveDetail', 'Measure');
@@ -21,10 +22,12 @@ export function generate300Print(_onixConversionConfiguration, valueInterface) {
   }
 
   // Generate subfields
-  const subfieldC = measureFields.map(generateSubfieldC).filter(f => f);
+  const subfieldC = measureFields.map(generateSubfieldC).filter((f) => f);
   const hasSubfieldC = subfieldC.length > 0;
 
-  const subfieldA = extentFields.map(extent => generateSubfieldA(extent, illustrations, hasSubfieldC)).filter(f => f);
+  const subfieldA = extentFields
+    .map((extent) => generateSubfieldA(extent, illustrations, hasSubfieldC))
+    .filter((f) => f);
   const hasSubfieldA = subfieldA.length > 0;
 
   const subfieldB = illustrations ? generateSubfieldB(hasSubfieldA, hasSubfieldC) : [];
@@ -32,8 +35,7 @@ export function generate300Print(_onixConversionConfiguration, valueInterface) {
   const subfields = subfieldA.concat(subfieldB, subfieldC);
   const hasSubfields = subfields.length > 0;
 
-  return hasSubfields ? [{tag: '300', subfields}] : [];
-
+  return hasSubfields ? [{ tag: '300', subfields }] : [];
 
   /**
    * Generate f300 $a for print item
@@ -52,11 +54,10 @@ export function generate300Print(_onixConversionConfiguration, valueInterface) {
 
     if (extTypeIsPageCount && extUnitIsPages) {
       const punctuation = getEndingPunctuation(generateIllustrationSubfield, hasSubfieldC);
-      return {code: 'a', value: `${extValue} sivua${punctuation}`};
+      return { code: 'a', value: `${extValue} sivua${punctuation}` };
     }
 
     return null;
-
 
     function getEndingPunctuation(hasSubfieldB, hasSubfieldC) {
       if (hasSubfieldB) {
@@ -83,7 +84,7 @@ export function generate300Print(_onixConversionConfiguration, valueInterface) {
     }
 
     const value = hasSubfieldC ? 'kuvitettu ;' : 'kuvitettu';
-    return [{code: 'b', value}];
+    return [{ code: 'b', value }];
   }
 
   /**
@@ -124,7 +125,7 @@ export function generate300Print(_onixConversionConfiguration, valueInterface) {
 
     // Value conversion; mm to cm with ceiling the resulting integer
     const measurementAsCm = Math.ceil(measurementAsInt / 10).toString();
-    return {code: 'c', value: `${measurementAsCm} cm`};
+    return { code: 'c', value: `${measurementAsCm} cm` };
   }
 }
 
@@ -138,19 +139,19 @@ export function generate336Print(_onixConversionConfiguration, valueInterface) {
   const baseField = {
     tag: '336',
     subfields: [
-      {code: 'a', value: 'teksti'},
-      {code: 'b', value: 'txt'},
-      {code: '2', value: 'rdacontent'}
-    ]
+      { code: 'a', value: 'teksti' },
+      { code: 'b', value: 'txt' },
+      { code: '2', value: 'rdacontent' },
+    ],
   };
 
   const stillPictureField = {
     tag: '336',
     subfields: [
-      {code: 'a', value: 'stillkuva'},
-      {code: 'b', value: 'sti'},
-      {code: '2', value: 'rdacontent'}
-    ]
+      { code: 'a', value: 'stillkuva' },
+      { code: 'b', value: 'sti' },
+      { code: '2', value: 'rdacontent' },
+    ],
   };
 
   const comic = isComic(valueInterface);
@@ -169,11 +170,11 @@ export function generate337Print(_onixConversionConfiguration, _valueInterface) 
     {
       tag: '337',
       subfields: [
-        {code: 'a', value: 'käytettävissä ilman laitetta'},
-        {code: 'b', value: 'n'},
-        {code: '2', value: 'rdamedia'}
-      ]
-    }
+        { code: 'a', value: 'käytettävissä ilman laitetta' },
+        { code: 'b', value: 'n' },
+        { code: '2', value: 'rdamedia' },
+      ],
+    },
   ];
 }
 
@@ -189,11 +190,11 @@ export function generate338Print(_onixConversionConfiguration, _valueInterface) 
     {
       tag: '338',
       subfields: [
-        {code: 'a', value: 'nide'},
-        {code: 'b', value: 'nc'},
-        {code: '2', value: 'rdacarrier'}
-      ]
-    }
+        { code: 'a', value: 'nide' },
+        { code: 'b', value: 'nc' },
+        { code: '2', value: 'rdacarrier' },
+      ],
+    },
   ];
 }
 

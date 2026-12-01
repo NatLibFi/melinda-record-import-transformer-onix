@@ -1,15 +1,15 @@
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
 
-import productFormFilter from './product-form.js';
-import {createValueInterface} from '../../utils/data-utils.js';
-import {readProduct} from '../../utils/test-utils.js';
-import {createCommonErrorPayload} from '../product-utils.js';
+import { createValueInterface } from '../../utils/data-utils.js';
+import { readProduct } from '../../utils/test-utils.js';
+import { createCommonErrorPayload } from '../product-utils.js';
 
 import FilterError from '../../errors/FilterError.js';
+import productFormFilter from './product-form.js';
 
 // Run tests
 productFormFilterTests();
@@ -23,14 +23,14 @@ function productFormFilterTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, settings, expectedError, haltPipeline}) {
+  async function callback({ getFixture, settings, expectedError, haltPipeline }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
     const commonErrorPayload = createCommonErrorPayload(valueInterface);
 
@@ -40,7 +40,10 @@ function productFormFilterTests() {
     }
 
     if (expectedError && !haltPipeline) {
-      assert.throws(() => productFormFilter(valueInterface, settings, commonErrorPayload), new FilterError(commonErrorPayload, expectedError));
+      assert.throws(
+        () => productFormFilter(valueInterface, settings, commonErrorPayload),
+        new FilterError(commonErrorPayload, expectedError),
+      );
       return;
     }
 

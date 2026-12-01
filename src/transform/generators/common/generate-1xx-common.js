@@ -1,6 +1,11 @@
-import {getFirstValueInContext, hasAttribute} from '../../../utils/data-utils.js';
-import {isEasyToReadEdition} from '../../product-utils.js';
-import {getContributors, getRecordMainLangs, translateContributorRoleCode, translateLanguageCode} from '../../record-utils.js';
+import { getFirstValueInContext, hasAttribute } from '../../../utils/data-utils.js';
+import { isEasyToReadEdition } from '../../product-utils.js';
+import {
+  getContributors,
+  getRecordMainLangs,
+  translateContributorRoleCode,
+  translateLanguageCode,
+} from '../../record-utils.js';
 
 /**
  * Generates 100 field for print and electronical records from contributor with ContributorRole A01
@@ -11,34 +16,33 @@ import {getContributors, getRecordMainLangs, translateContributorRoleCode, trans
  * @returns {import('../../../types.js').DataField[]} Array containing field 100
  */
 export function generate100Common(_onixConversionConfiguration, valueInterface) {
-  const {mainAuthor} = getContributors(valueInterface);
+  const { mainAuthor } = getContributors(valueInterface);
 
   if (!mainAuthor || !mainAuthor.personNameInverted) {
     return [];
   }
-  const {personName, personNameInverted, roleCodes} = mainAuthor;
+  const { personName, personNameInverted, roleCodes } = mainAuthor;
   const inversionIsTrue = personNameInverted.includes(',') && personName !== personNameInverted;
 
   const ind1 = inversionIsTrue ? '1' : '0';
 
-  const roles = roleCodes.map(translateContributorRoleCode).filter(v => v !== null);
+  const roles = roleCodes.map(translateContributorRoleCode).filter((v) => v !== null);
   const roleSubfields = roles.map((role, idx) => {
     const isLastEntry = idx === roles.length - 1;
     const punctuation = isLastEntry ? '.' : ',';
 
-    return {code: 'e', value: `${role}${punctuation}`};
+    return { code: 'e', value: `${role}${punctuation}` };
   });
 
   const subfieldAPunctuation = roleSubfields.length > 0 ? ',' : '.';
 
-  return [{
-    tag: '100',
-    ind1,
-    subfields: [
-      {code: 'a', value: `${personNameInverted}${subfieldAPunctuation}`},
-      ...roleSubfields
-    ]
-  }];
+  return [
+    {
+      tag: '100',
+      ind1,
+      subfields: [{ code: 'a', value: `${personNameInverted}${subfieldAPunctuation}` }, ...roleSubfields],
+    },
+  ];
 }
 
 /**
@@ -50,32 +54,31 @@ export function generate100Common(_onixConversionConfiguration, valueInterface) 
  * @returns {import('../../../types.js').DataField[]} Array containing field 110
  */
 export function generate110Common(_onixConversionConfiguration, valueInterface) {
-  const {mainAuthor} = getContributors(valueInterface);
+  const { mainAuthor } = getContributors(valueInterface);
 
   // In case main author has personNameInverted defined, do not create f110 as f100 will be created
   if (!mainAuthor || !mainAuthor.corporateName || mainAuthor.personNameInverted) {
     return [];
   }
-  const {corporateName, roleCodes} = mainAuthor;
+  const { corporateName, roleCodes } = mainAuthor;
 
-  const roles = roleCodes.map(translateContributorRoleCode).filter(v => v !== null);
+  const roles = roleCodes.map(translateContributorRoleCode).filter((v) => v !== null);
   const roleSubfields = roles.map((role, idx) => {
     const isLastEntry = idx === roles.length - 1;
     const punctuation = isLastEntry ? '.' : ',';
 
-    return {code: 'e', value: `${role}${punctuation}`};
+    return { code: 'e', value: `${role}${punctuation}` };
   });
 
   const subfieldAPunctuation = roleSubfields.length > 0 ? ',' : '.';
 
-  return [{
-    tag: '110',
-    ind1: '2', // CorporateName is expected to never have inverted order
-    subfields: [
-      {code: 'a', value: `${corporateName}${subfieldAPunctuation}`},
-      ...roleSubfields
-    ]
-  }];
+  return [
+    {
+      tag: '110',
+      ind1: '2', // CorporateName is expected to never have inverted order
+      subfields: [{ code: 'a', value: `${corporateName}${subfieldAPunctuation}` }, ...roleSubfields],
+    },
+  ];
 }
 
 /**
@@ -85,7 +88,7 @@ export function generate110Common(_onixConversionConfiguration, valueInterface) 
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 130
  */
-// eslint-disable-next-line max-lines-per-function
+
 export function generate130Common(onixConversionConfiguration, valueInterface) {
   /*
   Onix Codelists: List 15: TitleType
@@ -94,16 +97,16 @@ export function generate130Common(onixConversionConfiguration, valueInterface) {
   03 | Title in original language
   */
 
-  const {preventUniformTitleGeneration, languageSanityCheck} = onixConversionConfiguration;
-  const {mainAuthor} = getContributors(valueInterface);
+  const { preventUniformTitleGeneration, languageSanityCheck } = onixConversionConfiguration;
+  const { mainAuthor } = getContributors(valueInterface);
 
   if (preventUniformTitleGeneration || mainAuthor !== null) {
     return [];
   }
 
-  const unifiedTitles = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter(title => {
+  const unifiedTitles = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter((title) => {
     const requiredProperties = ['TitleType', 'TitleElement'];
-    const hasRequiredProperties = requiredProperties.every(property => hasAttribute(title, property));
+    const hasRequiredProperties = requiredProperties.every((property) => hasAttribute(title, property));
 
     if (!hasRequiredProperties) {
       return false;
@@ -138,31 +141,27 @@ export function generate130Common(onixConversionConfiguration, valueInterface) {
     subfieldLValue += ' (selkokieli)';
 
     const subfieldSValue = getSubfieldSValue(valueInterface);
-    subfieldS = subfieldSValue ? [{code: 's', value: subfieldSValue}] : [];
+    subfieldS = subfieldSValue ? [{ code: 's', value: subfieldSValue }] : [];
   }
 
   const subfieldLSeparator = subfieldLValue.endsWith(')') ? '' : '.';
-  const subfieldL = subfieldLValue.length > 0 ? [{code: 'l', value: `${subfieldLValue.trim()}${subfieldLSeparator}`}] : [];
+  const subfieldL =
+    subfieldLValue.length > 0 ? [{ code: 'l', value: `${subfieldLValue.trim()}${subfieldLSeparator}` }] : [];
 
   // Note: ind1 is set by validator
 
   return [
     {
       tag: '130',
-      subfields: [
-        {code: 'a', value: `${unifiedTitleText}.`},
-        ...subfieldL,
-        ...subfieldS
-      ]
-    }
+      subfields: [{ code: 'a', value: `${unifiedTitleText}.` }, ...subfieldL, ...subfieldS],
+    },
   ];
 
-
   function getSubfieldSValue(valueInterface) {
-    const {contributors} = getContributors(valueInterface);
-    const sleContributors = contributors.filter(a => a.roleCodes.includes('B05'));
+    const { contributors } = getContributors(valueInterface);
+    const sleContributors = contributors.filter((a) => a.roleCodes.includes('B05'));
     const sleSurnames = sleContributors
-      .map(a => {
+      .map((a) => {
         const personNameInverted = a.personNameInverted;
         if (!personNameInverted) {
           return null;
@@ -170,7 +169,7 @@ export function generate130Common(onixConversionConfiguration, valueInterface) {
 
         return personNameInverted.split(',')[0];
       })
-      .filter(v => typeof v === 'string' && v.length > 0);
+      .filter((v) => typeof v === 'string' && v.length > 0);
 
     if (sleSurnames.length === 0) {
       return null;
@@ -187,4 +186,3 @@ export function generate130Common(onixConversionConfiguration, valueInterface) {
     return `(${sleSurnames[0]} ja muita)`;
   }
 }
-

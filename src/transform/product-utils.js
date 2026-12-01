@@ -1,10 +1,10 @@
-/* eslint-disable max-lines */
 import ISBN from 'isbn3';
 import LanguageDetect from 'languagedetect';
 
-import {ELECTRONIC_TEXT_FORMATS, ONIX_PRODUCT_FORM_DETAILS, ONIX_PRODUCT_FORMS} from '../constants.js';
-import {getAllValuesInContext, getFirstValueInContext, hasAttribute} from '../utils/data-utils.js';
-import {getContributors, isIssnIdentifier} from './record-utils.js';
+import { ELECTRONIC_TEXT_FORMATS, ONIX_PRODUCT_FORM_DETAILS, ONIX_PRODUCT_FORMS } from '../constants.js';
+
+import { getAllValuesInContext, getFirstValueInContext, hasAttribute } from '../utils/data-utils.js';
+import { getContributors, isIssnIdentifier } from './record-utils.js';
 
 /**
  * Retrieves source of record. Prioritizes using information retrieved from SupplierName and SenderName attribute.
@@ -31,15 +31,15 @@ export function getProductDataSource(valueInterface) {
  * @returns {{title: string, standardIdentifiers: string[]}}
  */
 export function createCommonErrorPayload(valueInterface) {
-  const {isbn13, isbn10} = getIsbn(valueInterface);
-  const {ismn13, ismn10} = getIsmn(valueInterface);
+  const { isbn13, isbn10 } = getIsbn(valueInterface);
+  const { ismn13, ismn10 } = getIsmn(valueInterface);
 
   const recordReference = valueInterface.getValue('Product', 'RecordReference');
-  const standardIdentifiers = [recordReference, ...isbn13, ...isbn10, ...ismn13, ...ismn10].filter(value => value);
+  const standardIdentifiers = [recordReference, ...isbn13, ...isbn10, ...ismn13, ...ismn10].filter((value) => value);
 
   const title = valueInterface.getValue('DescriptiveDetail', 'TitleDetail', 'TitleElement', 'TitleText');
 
-  return {title, standardIdentifiers};
+  return { title, standardIdentifiers };
 }
 
 /**
@@ -184,7 +184,6 @@ export function isComic(valueInterface) {
   const subjects = valueInterface.getValues('DescriptiveDetail', 'Subject');
   return subjects.some(hasThemaComicClassification);
 
-
   function hasThemaComicClassification(subject) {
     // Comic book classifications begin with 'X'
     // https://www.editeur.org/151/Thema/
@@ -214,9 +213,11 @@ export function isEasyToReadEdition(valueInterface) {
   }
 
   const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail');
-  const titleTexts = titleDetails.map(titleDetail => getFirstValueInContext(titleDetail, 'TitleElement', 'TitleText')).filter(v => v);
+  const titleTexts = titleDetails
+    .map((titleDetail) => getFirstValueInContext(titleDetail, 'TitleElement', 'TitleText'))
+    .filter((v) => v);
 
-  return titleTexts.some(titleText => titleText.includes('(selkokirja)'));
+  return titleTexts.some((titleText) => titleText.includes('(selkokirja)'));
 }
 
 export function isSimplifiedLanguageEdition(valueInterface) {
@@ -247,23 +248,19 @@ export function getIsbn(valueInterface) {
 
   const isbn13Values = valueInterface
     .getValues('ProductIdentifier')
-    .filter(identifier => filterByFirstValue(identifier, 'ProductIDType', ['15']));
+    .filter((identifier) => filterByFirstValue(identifier, 'ProductIDType', ['15']));
 
-  const isbn13 = isbn13Values
-    .map(({IDValue: [value]}) => validateAndParseIsbn(value))
-    .filter(v => v !== null);
+  const isbn13 = isbn13Values.map(({ IDValue: [value] }) => validateAndParseIsbn(value)).filter((v) => v !== null);
 
   const isbn10Values = valueInterface
     .getValues('ProductIdentifier')
-    .filter(identifier => filterByFirstValue(identifier, 'ProductIDType', ['02']));
+    .filter((identifier) => filterByFirstValue(identifier, 'ProductIDType', ['02']));
 
-  const isbn10 = isbn10Values
-    .map(({IDValue: [value]}) => validateAndParseIsbn(value))
-    .filter(v => v !== null);
+  const isbn10 = isbn10Values.map(({ IDValue: [value] }) => validateAndParseIsbn(value)).filter((v) => v !== null);
 
   return {
-    isbn13: isbn13.map(({isbn13h}) => isbn13h),
-    isbn10: isbn10.map(({isbn10h}) => isbn10h)
+    isbn13: isbn13.map(({ isbn13h }) => isbn13h),
+    isbn10: isbn10.map(({ isbn10h }) => isbn10h),
   };
 }
 
@@ -285,8 +282,8 @@ export function validateAndParseIsbn(isbn) {
       return null;
     }
 
-    const {isbn10, isbn10h, isbn13, isbn13h} = ISBN.parse(isbn);
-    return {isbn10, isbn10h, isbn13, isbn13h};
+    const { isbn10, isbn10h, isbn13, isbn13h } = ISBN.parse(isbn);
+    return { isbn10, isbn10h, isbn13, isbn13h };
     // eslint-disable-next-line no-unused-vars
   } catch (_error) {
     return null;
@@ -308,22 +305,17 @@ export function getIsmn(valueInterface) {
   */
   const ismn13Values = valueInterface
     .getValues('ProductIdentifier')
-    .filter(identifier => filterByFirstValue(identifier, 'ProductIDType', ['25']));
+    .filter((identifier) => filterByFirstValue(identifier, 'ProductIDType', ['25']));
 
-  const ismn13 = ismn13Values
-    .map(({IDValue: [value]}) => value)
-    .filter(validateAndParseIsmn);
+  const ismn13 = ismn13Values.map(({ IDValue: [value] }) => value).filter(validateAndParseIsmn);
 
   const ismn10Values = valueInterface
     .getValues('ProductIdentifier')
-    .filter(identifier => filterByFirstValue(identifier, 'ProductIDType', ['05']));
+    .filter((identifier) => filterByFirstValue(identifier, 'ProductIDType', ['05']));
 
-  const ismn10 = ismn10Values
-    .map(({IDValue: [value]}) => value)
-    .filter(validateAndParseIsmn);
+  const ismn10 = ismn10Values.map(({ IDValue: [value] }) => value).filter(validateAndParseIsmn);
 
-  return {ismn13, ismn10};
-
+  return { ismn13, ismn10 };
 
   function validateAndParseIsmn(ismn) {
     if (!ismn || typeof ismn !== 'string') {
@@ -331,8 +323,8 @@ export function getIsmn(valueInterface) {
     }
 
     const ismnWithoutDashes = ismn.replaceAll(/-/gu, '');
-    const isIsmn13Format = (/^9790\d{9}$/u).test(ismnWithoutDashes);
-    const isIsmn10Format = (/^M\d{9}$/u).test(ismnWithoutDashes);
+    const isIsmn13Format = /^9790\d{9}$/u.test(ismnWithoutDashes);
+    const isIsmn10Format = /^M\d{9}$/u.test(ismnWithoutDashes);
 
     if (!isIsmn10Format && !isIsmn13Format) {
       return null;
@@ -356,8 +348,10 @@ export function getGTIN(valueInterface) {
   03 | GTIN-13
   */
 
-  const gtinIdentifiers = valueInterface.getValues('ProductIdentifier').filter(identifier => filterByFirstValue(identifier, 'ProductIDType', ['03']));
-  return gtinIdentifiers.map(({IDValue: [value]}) => value);
+  const gtinIdentifiers = valueInterface
+    .getValues('ProductIdentifier')
+    .filter((identifier) => filterByFirstValue(identifier, 'ProductIDType', ['03']));
+  return gtinIdentifiers.map(({ IDValue: [value] }) => value);
 }
 
 /**
@@ -375,12 +369,10 @@ export function getPublishingDates(valueInterface) {
   */
 
   const publishingDates = valueInterface.getValues('PublishingDetail', 'PublishingDate');
-  const parsedValidPublishingDates = publishingDates
-    .map(parsePublishingDate)
-    .filter(v => v !== null);
+  const parsedValidPublishingDates = publishingDates.map(parsePublishingDate).filter((v) => v !== null);
 
   const deduplicatedPublishingDates = parsedValidPublishingDates
-    .reduce((p, n) => p.some(({year, role}) => n.year === year && n.role === role) ? p : [n, ...p], []) // Deduplicate entries with shared year/role combo
+    .reduce((p, n) => (p.some(({ year, role }) => n.year === year && n.role === role) ? p : [n, ...p]), []) // Deduplicate entries with shared year/role combo
     .sort((a, b) => Number(a.year) - Number(b.year)); // sort
 
   return deduplicatedPublishingDates;
@@ -401,13 +393,13 @@ export function getPublishingDates(valueInterface) {
     return {
       role: publishingDateRole,
       rawValue: publishingDate,
-      year: publishingDate.substring(0, 4)
+      year: publishingDate.substring(0, 4),
     };
 
     function isValidDate(v) {
       // Regexp is lazy, but makes sure that values start with sane value that has at least parseable year
       // Assumes that this software (and MARC21 format) have reached their EOL before year 3000
-      return v && typeof v === 'string' && (/^[12]{1}\d{3,7}/u).test(v);
+      return v && typeof v === 'string' && /^[12]{1}\d{3,7}/u.test(v);
     }
 
     function getPublishingDate(v) {
@@ -426,15 +418,15 @@ export function getPublishingDates(valueInterface) {
 export function getExtentInformation(valueInterface) {
   const extentFields = valueInterface.getValues('DescriptiveDetail', 'Extent');
   return extentFields
-    .map(extentField => {
+    .map((extentField) => {
       const extType = getFirstValueInContext(extentField, 'ExtentType');
       const extValue = getFirstValueInContext(extentField, 'ExtentValue');
       const extUnit = getFirstValueInContext(extentField, 'ExtentUnit');
 
-      return {extType, extValue, extUnit};
+      return { extType, extValue, extUnit };
     })
-    .filter(extentInformation => {
-      const {extType, extValue, extUnit} = extentInformation;
+    .filter((extentInformation) => {
+      const { extType, extValue, extUnit } = extentInformation;
       return extType && extValue && extUnit;
     });
 }
@@ -443,7 +435,7 @@ export function getExtentInformation(valueInterface) {
  * Detects product language from TitleDetail with TitleType of 00 or 01.
  * @param {import('../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {string|null} Language information (three letter format) if could detect language reliably across all titles with TitleType of 00/01, otherwise null
-*/
+ */
 export function detectTitleLanguage(valueInterface) {
   /*
   Onix Codelists: List 15: TitleType
@@ -458,14 +450,15 @@ export function detectTitleLanguage(valueInterface) {
   const lngDetector = new LanguageDetect();
   lngDetector.setLanguageType('iso3');
 
-  const validTitleDetails = titleDetails
-    .filter(titleDetail => ['00', '01'].includes(getFirstValueInContext(titleDetail, 'TitleType')));
+  const validTitleDetails = titleDetails.filter((titleDetail) =>
+    ['00', '01'].includes(getFirstValueInContext(titleDetail, 'TitleType')),
+  );
 
-  const titleElements = validTitleDetails.map(titleDetail => getAllValuesInContext(titleDetail, 'TitleElement')); // [1-n]
-  const titleTexts = titleElements.map(([v]) => getFirstValueInContext(v, 'TitleText')).filter(v => v);
+  const titleElements = validTitleDetails.map((titleDetail) => getAllValuesInContext(titleDetail, 'TitleElement')); // [1-n]
+  const titleTexts = titleElements.map(([v]) => getFirstValueInContext(v, 'TitleText')).filter((v) => v);
 
   const detectedTitleLanguages = titleTexts
-    .map(titleText => lngDetector.detect(titleText, 1).flat())
+    .map((titleText) => lngDetector.detect(titleText, 1).flat())
     .map(([lang]) => lang);
 
   if (detectedTitleLanguages.length === 0) {
@@ -475,7 +468,7 @@ export function detectTitleLanguage(valueInterface) {
   // If all observed titles resulted to same detection result return detection result
   // Otherwise return null as detection result contains a conflict and therefore should not be used
   const firstDetectedValue = detectedTitleLanguages[0];
-  const uniformDetectedLanguages = detectedTitleLanguages.every(v => v === firstDetectedValue);
+  const uniformDetectedLanguages = detectedTitleLanguages.every((v) => v === firstDetectedValue);
 
   return uniformDetectedLanguages ? firstDetectedValue : null;
 }
@@ -498,16 +491,18 @@ export function hasIllustrations(valueInterface) {
     return false;
   }
 
-  return valueInterface.getValues('DescriptiveDetail', 'AncillaryContent')
-    .filter(subject => filterByFirstValue(subject, 'AncillaryContentType', ['01', '02']))
-    .length > 0;
+  return (
+    valueInterface
+      .getValues('DescriptiveDetail', 'AncillaryContent')
+      .filter((subject) => filterByFirstValue(subject, 'AncillaryContentType', ['01', '02'])).length > 0
+  );
 }
 
 /**
  * Get product language information based on language detection regarding product title.
  * @param {import('../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {string|null} Language information (three letter format) if could detect language reliably across all titles with TitleType of 00/01, otherwise null
-*/
+ */
 export function getProductTitleLanguage(valueInterface) {
   /*
   Onix Codelists: List 15: Title type
@@ -521,16 +516,18 @@ export function getProductTitleLanguage(valueInterface) {
   lngDetector.setLanguageType('iso3');
 
   const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail');
-  const filteredTitleDetails = titleDetails.filter(titleDetail => ['00', '01'].includes(getFirstValueInContext(titleDetail, 'TitleType')));
+  const filteredTitleDetails = titleDetails.filter((titleDetail) =>
+    ['00', '01'].includes(getFirstValueInContext(titleDetail, 'TitleType')),
+  );
   if (filteredTitleDetails.length === 0) {
     return null;
   }
 
-  const titleElements = filteredTitleDetails.map(titleDetail => getAllValuesInContext(titleDetail, 'TitleElement')); // [1-n]
-  const titleTexts = titleElements.map(([v]) => getFirstValueInContext(v, 'TitleText')).filter(v => v);
+  const titleElements = filteredTitleDetails.map((titleDetail) => getAllValuesInContext(titleDetail, 'TitleElement')); // [1-n]
+  const titleTexts = titleElements.map(([v]) => getFirstValueInContext(v, 'TitleText')).filter((v) => v);
 
   const detectedTitleLanguages = titleTexts
-    .map(titleText => lngDetector.detect(titleText, 1).flat())
+    .map((titleText) => lngDetector.detect(titleText, 1).flat())
     .map(([lang]) => lang);
 
   if (detectedTitleLanguages.length === 0) {
@@ -539,7 +536,7 @@ export function getProductTitleLanguage(valueInterface) {
 
   // If all observed titles resulted to same detection result return observed language
   // Otherwise return null as detection result should not be used since value is not unified
-  return detectedTitleLanguages.reduce((prev, next) => prev === next ? prev : null, detectedTitleLanguages[0]);
+  return detectedTitleLanguages.reduce((prev, next) => (prev === next ? prev : null), detectedTitleLanguages[0]);
 }
 
 /**
@@ -549,7 +546,7 @@ export function getProductTitleLanguage(valueInterface) {
  * If product contains language with LanguageRole of 02, it is considered translation.
  * @param {import('../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {boolean} true if entry is translated item, otherwise false
-*/
+ */
 export function isTranslation(valueInterface) {
   /*
   Onix Codelists: List 15: Title type
@@ -564,23 +561,23 @@ export function isTranslation(valueInterface) {
   02 | Original language of a translated text
   */
 
-  const {contributors, mainAuthor} = getContributors(valueInterface);
-  const hasTranslator = contributors.some(({isTranslator}) => isTranslator) || mainAuthor?.isTranslator;
+  const { contributors, mainAuthor } = getContributors(valueInterface);
+  const hasTranslator = contributors.some(({ isTranslator }) => isTranslator) || mainAuthor?.isTranslator;
 
   if (hasTranslator) {
     return true;
   }
 
   const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail');
-  const hasTitleType03 = titleDetails.some(titleDetail => getFirstValueInContext(titleDetail, 'TitleType') === '03');
+  const hasTitleType03 = titleDetails.some((titleDetail) => getFirstValueInContext(titleDetail, 'TitleType') === '03');
   if (hasTitleType03) {
     return true;
   }
 
   const languageInformation = valueInterface.getValues('DescriptiveDetail', 'Language');
-  const languageRole02 = languageInformation.filter(language => filterByFirstValue(language, 'LanguageRole', ['02']));
+  const languageRole02 = languageInformation.filter((language) => filterByFirstValue(language, 'LanguageRole', ['02']));
 
-  return languageRole02.length > 0;;
+  return languageRole02.length > 0;
 }
 
 /**
@@ -598,8 +595,11 @@ export function getPublisherNames(valueInterface) {
 
   const publisherInformation = valueInterface.getValues('PublishingDetail', 'Publisher');
   return publisherInformation
-    .filter(publisher => filterByFirstValue(publisher, 'PublishingRole', ['01']) && hasAttribute(publisher, 'PublisherName'))
-    .map(publisher => getFirstValueInContext(publisher, 'PublisherName'));
+    .filter(
+      (publisher) =>
+        filterByFirstValue(publisher, 'PublishingRole', ['01']) && hasAttribute(publisher, 'PublisherName'),
+    )
+    .map((publisher) => getFirstValueInContext(publisher, 'PublisherName'));
 }
 
 /**
@@ -610,8 +610,8 @@ export function getPublisherNames(valueInterface) {
 export function getImprintNames(valueInterface) {
   const imprintInformation = valueInterface.getValues('PublishingDetail', 'Imprint');
   return imprintInformation
-    .filter(imprintInfo => hasAttribute(imprintInfo, 'ImprintName'))
-    .map(imprintInfo => getFirstValueInContext(imprintInfo, 'ImprintName'));
+    .filter((imprintInfo) => hasAttribute(imprintInfo, 'ImprintName'))
+    .map((imprintInfo) => getFirstValueInContext(imprintInfo, 'ImprintName'));
 }
 
 /**
@@ -620,9 +620,7 @@ export function getImprintNames(valueInterface) {
  * @returns {{type: string|null, issnIdentifiers: string[], partNumber: string|null, sequenceNumbers: string[], title: string|null}[]}
  */
 export function getCollectionInformation(valueInterface) {
-  return valueInterface
-    .getValues('DescriptiveDetail', 'Collection')
-    .map(parseCollectionInfo);
+  return valueInterface.getValues('DescriptiveDetail', 'Collection').map(parseCollectionInfo);
 
   function parseCollectionInfo(collection) {
     /*
@@ -639,7 +637,9 @@ export function getCollectionInformation(valueInterface) {
     */
 
     const collectionType = getFirstValueInContext(collection, 'CollectionType');
-    const collectionTitleDetail = getAllValuesInContext(collection, 'TitleDetail').find(titleDetail => getFirstValueInContext(titleDetail, 'TitleElement', 'TitleElementLevel') === '02');
+    const collectionTitleDetail = getAllValuesInContext(collection, 'TitleDetail').find(
+      (titleDetail) => getFirstValueInContext(titleDetail, 'TitleElement', 'TitleElementLevel') === '02',
+    );
     const collectionIdentifiers = getAllValuesInContext(collection, 'CollectionIdentifier');
 
     const collectionTitle = getFirstValueInContext(collectionTitleDetail, 'TitleElement', 'TitleText') || null;
@@ -648,17 +648,16 @@ export function getCollectionInformation(valueInterface) {
     const collectionPartNumber = getFirstValueInContext(collectionTitleDetail, 'TitleElement', 'PartNumber') || null;
 
     const collectionIssns = collectionIdentifiers
-      .map(collectionIdentifier => ({
+      .map((collectionIdentifier) => ({
         identifierType: getFirstValueInContext(collectionIdentifier, 'CollectionIDType'),
-        identifierValue: getFirstValueInContext(collectionIdentifier, 'IDValue')
+        identifierValue: getFirstValueInContext(collectionIdentifier, 'IDValue'),
       }))
-      .filter(({identifierType, identifierValue}) => identifierType === '02' && isIssnIdentifier(identifierValue))
-      .map(({identifierValue}) => identifierValue);
-
+      .filter(({ identifierType, identifierValue }) => identifierType === '02' && isIssnIdentifier(identifierValue))
+      .map(({ identifierValue }) => identifierValue);
 
     const collectionSequenceNumbers = getAllValuesInContext(collection, 'CollectionSequence')
-      .filter(collectionSequence => hasAttribute(collectionSequence, 'CollectionSequenceNumber'))
-      .map(collectionSequence => getFirstValueInContext(collectionSequence, 'CollectionSequenceNumber'));
+      .filter((collectionSequence) => hasAttribute(collectionSequence, 'CollectionSequenceNumber'))
+      .map((collectionSequence) => getFirstValueInContext(collectionSequence, 'CollectionSequenceNumber'));
 
     return {
       type: collectionType,
@@ -686,16 +685,15 @@ export function isProductAbandoned(valueInterface) {
   17 | Permanently withdrawn from sale
   */
 
-  const abandonmentStatusCodes = [
-    '01',
-    '11',
-    '16',
-    '17'
-  ];
+  const abandonmentStatusCodes = ['01', '11', '16', '17'];
 
   const publishingDetails = valueInterface.getValues('PublishingDetail');
-  const publishingStatuses = publishingDetails.map(publishingDetail => getFirstValueInContext(publishingDetail, 'PublishingStatus'));
-  const hasAbandonedStatus = publishingStatuses.some(publishingStatus => abandonmentStatusCodes.includes(publishingStatus));
+  const publishingStatuses = publishingDetails.map((publishingDetail) =>
+    getFirstValueInContext(publishingDetail, 'PublishingStatus'),
+  );
+  const hasAbandonedStatus = publishingStatuses.some((publishingStatus) =>
+    abandonmentStatusCodes.includes(publishingStatus),
+  );
 
   return hasAbandonedStatus;
 }
@@ -713,8 +711,11 @@ export function getYsoSubjects(valueInterface) {
   71 | YSO | Yleinen suomalainen ontologia: Finnish General Upper Ontology
   */
 
-  return valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => hasAttribute(subject, 'SubjectHeadingText') && hasAttribute(subject, 'SubjectSchemeIdentifier'))
-    .filter(subject => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['71']))
-    .map(subject => getFirstValueInContext(subject, 'SubjectHeadingText'));
+  return valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter(
+      (subject) => hasAttribute(subject, 'SubjectHeadingText') && hasAttribute(subject, 'SubjectSchemeIdentifier'),
+    )
+    .filter((subject) => filterByFirstValue(subject, 'SubjectSchemeIdentifier', ['71']))
+    .map((subject) => getFirstValueInContext(subject, 'SubjectHeadingText'));
 }

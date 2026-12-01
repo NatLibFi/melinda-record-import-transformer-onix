@@ -1,4 +1,4 @@
-import {getGTIN, getIsbn, getIsmn} from '../../product-utils.js';
+import { getGTIN, getIsbn, getIsmn } from '../../product-utils.js';
 
 /**
  * Generate field 024 for record of electronic type using GTIN information.
@@ -8,10 +8,10 @@ import {getGTIN, getIsbn, getIsmn} from '../../product-utils.js';
  * @returns Empty array or array with field 041 with subfield $a or $d
  */
 export function generate024Electronic(_onixConversionConfiguration, valueInterface) {
-  const {isbn10, isbn13} = getIsbn(valueInterface);
+  const { isbn10, isbn13 } = getIsbn(valueInterface);
   const containsIsbn = isbn10.length > 0 || isbn13.length > 0;
 
-  const {ismn10, ismn13} = getIsmn(valueInterface);
+  const { ismn10, ismn13 } = getIsmn(valueInterface);
   const containsIsmn = ismn10.length > 0 || ismn13.length > 0;
 
   if (containsIsbn || containsIsmn) {
@@ -19,5 +19,5 @@ export function generate024Electronic(_onixConversionConfiguration, valueInterfa
   }
 
   const gtins = getGTIN(valueInterface);
-  return gtins.map(gtin => ({tag: '024', ind1: '8', subfields: [{code: 'a', value: gtin}]}));
+  return gtins.map((gtin) => ({ tag: '024', ind1: '8', subfields: [{ code: 'a', value: gtin }] }));
 }

@@ -4,7 +4,7 @@ export default class extends Error {
 
     this.payload = {
       title: payload.title || '',
-      standardIdentifiers: payload.standardIdentifiers || []
+      standardIdentifiers: payload.standardIdentifiers || [],
     };
   }
 }

@@ -1,7 +1,8 @@
 import createDebugLogger from 'debug';
 
+import { getFirstValueInContext } from '../../utils/data-utils.js';
+
 import FilterError from '../../errors/FilterError.js';
-import {getFirstValueInContext} from '../../utils/data-utils.js';
 
 /**
  * Filter ONIX products which contains a DescriptiveDetail.Subject having SubjectSchemeIdentifier of 24 (proprietary) and SubjectCode listed in filter settings.
@@ -20,24 +21,29 @@ export default function (valueInterface, settings, commonErrorPayload) {
   24 | Proprietary subject scheme
   */
   const debug = createDebugLogger('@natlibfi/melinda-record-import/transformer-onix:transform:filters:subject-code');
-  const {denySubjectCodes} = settings;
+  const { denySubjectCodes } = settings;
 
   const configurationIsNotValidFormat = !denySubjectCodes || !Array.isArray(denySubjectCodes);
 
   if (configurationIsNotValidFormat) {
     debug(`denySubjectCodes: ${denySubjectCodes}`);
-    throw new Error('Required configuration for subject-code filter is not valid: denySubjectCodes setting is not an array of valid string values.');
+    throw new Error(
+      'Required configuration for subject-code filter is not valid: denySubjectCodes setting is not an array of valid string values.',
+    );
   }
 
   const proprietarySubjectCodes = valueInterface
     .getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => getFirstValueInContext(subject, 'SubjectSchemeIdentifier') === '24')
-    .map(subject => getFirstValueInContext(subject, 'SubjectCode'));
+    .filter((subject) => getFirstValueInContext(subject, 'SubjectSchemeIdentifier') === '24')
+    .map((subject) => getFirstValueInContext(subject, 'SubjectCode'));
 
-  const foundDenySubjectCode = denySubjectCodes.find(subjectCode => proprietarySubjectCodes.includes(subjectCode));
+  const foundDenySubjectCode = denySubjectCodes.find((subjectCode) => proprietarySubjectCodes.includes(subjectCode));
 
   if (foundDenySubjectCode) {
-    throw new FilterError(commonErrorPayload, `[subject-code-filter] Product contained denied subject code of "${foundDenySubjectCode}"`);
+    throw new FilterError(
+      commonErrorPayload,
+      `[subject-code-filter] Product contained denied subject code of "${foundDenySubjectCode}"`,
+    );
   }
 
   return true;

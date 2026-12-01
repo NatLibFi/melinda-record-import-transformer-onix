@@ -1,8 +1,8 @@
-import {getFirstValueInContext, hasAttribute} from '../../../utils/data-utils.js';
-import {getImprintNames, getPublisherNames, getPublishingDates, isEasyToReadEdition} from '../../product-utils.js';
-import {getContributors, getRecordMainLangs, getTitle, translateLanguageCode} from '../../record-utils.js';
-import {generate130Common} from './generate-1xx-common.js';
+import { getFirstValueInContext, hasAttribute } from '../../../utils/data-utils.js';
+import { getImprintNames, getPublisherNames, getPublishingDates, isEasyToReadEdition } from '../../product-utils.js';
+import { getContributors, getRecordMainLangs, getTitle, translateLanguageCode } from '../../record-utils.js';
 
+import { generate130Common } from './generate-1xx-common.js';
 
 /**
  * Generates 240 field for print and electronical records if title with TitleType value of 03 is found.
@@ -11,7 +11,7 @@ import {generate130Common} from './generate-1xx-common.js';
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 240
  */
-// eslint-disable-next-line max-lines-per-function
+
 export function generate240Common(onixConversionConfiguration, valueInterface) {
   /*
   Onix Codelists: List 15: TitleType
@@ -20,16 +20,16 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
   03 | Title in original language
   */
 
-  const {preventUniformTitleGeneration, languageSanityCheck} = onixConversionConfiguration;
-  const {mainAuthor} = getContributors(valueInterface);
+  const { preventUniformTitleGeneration, languageSanityCheck } = onixConversionConfiguration;
+  const { mainAuthor } = getContributors(valueInterface);
 
   if (preventUniformTitleGeneration || mainAuthor === null) {
     return [];
   }
 
-  const unifiedTitles = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter(title => {
+  const unifiedTitles = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter((title) => {
     const requiredProperties = ['TitleType', 'TitleElement'];
-    const hasRequiredProperties = requiredProperties.every(property => hasAttribute(title, property));
+    const hasRequiredProperties = requiredProperties.every((property) => hasAttribute(title, property));
 
     if (!hasRequiredProperties) {
       return false;
@@ -56,7 +56,6 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
   const languages = getRecordMainLangs(valueInterface, languageSanityCheck);
   const translatedLanguage = languages.length === 1 ? translateLanguageCode(languages[0]) : null;
 
-
   // $l and $s are dependent on whether entry is simplified language edition or not
   let subfieldS = [];
   let subfieldLValue = translatedLanguage ? `${translatedLanguage}` : '';
@@ -65,10 +64,10 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
     subfieldLValue += ' (selkokieli)';
 
     const subfieldSValue = getSubfieldSValue(valueInterface);
-    subfieldS = subfieldSValue ? [{code: 's', value: subfieldSValue}] : [];
+    subfieldS = subfieldSValue ? [{ code: 's', value: subfieldSValue }] : [];
   }
 
-  const subfieldL = subfieldLValue.length > 0 ? [{code: 'l', value: `${subfieldLValue.trim()}`}] : [];
+  const subfieldL = subfieldLValue.length > 0 ? [{ code: 'l', value: `${subfieldLValue.trim()}` }] : [];
 
   // Note: ind2 is set by validator
 
@@ -76,22 +75,18 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
     {
       tag: '240',
       ind1: '1',
-      subfields: [
-        {code: 'a', value: `${unifiedTitleText}.`},
-        ...subfieldL,
-        ...subfieldS
-      ]
-    }
+      subfields: [{ code: 'a', value: `${unifiedTitleText}.` }, ...subfieldL, ...subfieldS],
+    },
   ];
 
-
   function getSubfieldSValue(valueInterface) {
-    const {mainAuthor, contributors} = getContributors(valueInterface);
-    const sleContributors = [mainAuthor, ...contributors]
-      .filter(a => a && a.personNameInverted && a.roleCodes.includes('B05'));
+    const { mainAuthor, contributors } = getContributors(valueInterface);
+    const sleContributors = [mainAuthor, ...contributors].filter(
+      (a) => a && a.personNameInverted && a.roleCodes.includes('B05'),
+    );
 
     const sleSurnames = sleContributors
-      .map(a => {
+      .map((a) => {
         const personNameInverted = a.personNameInverted;
         if (!personNameInverted) {
           return null;
@@ -99,7 +94,7 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
 
         return personNameInverted.split(',')[0];
       })
-      .filter(v => typeof v === 'string' && v.length > 0);
+      .filter((v) => typeof v === 'string' && v.length > 0);
 
     if (sleSurnames.length === 0) {
       return null;
@@ -123,10 +118,10 @@ export function generate240Common(onixConversionConfiguration, valueInterface) {
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 245
  * @throws Error in case valid f245 cannot be created as this would create invalid record
-*/
+ */
 
 export function generate245Common(onixConversionConfiguration, valueInterface) {
-  const {mainAuthor} = getContributors(valueInterface);
+  const { mainAuthor } = getContributors(valueInterface);
 
   const hasMainAuthor = mainAuthor !== null;
   const hasf130 = generate130Common(onixConversionConfiguration, valueInterface).length > 0;
@@ -134,7 +129,7 @@ export function generate245Common(onixConversionConfiguration, valueInterface) {
   const ind1 = hasMainAuthor || hasf130 ? '1' : '0';
   // ind2 is generated by validator
 
-  const {title, subtitle} = getTitle(valueInterface, true);
+  const { title, subtitle } = getTitle(valueInterface, true);
 
   // Disallow generating records without f245
   if (!title) {
@@ -142,9 +137,7 @@ export function generate245Common(onixConversionConfiguration, valueInterface) {
   }
 
   // Post processing of title for only f245
-  const stripTitleRegexp = [
-    /\(selkokirja\)$/ui,
-  ];
+  const stripTitleRegexp = [/\(selkokirja\)$/iu];
 
   const processedTitle = stripTitleRegexp.reduce((p, n) => p.replace(n, ''), title).trim();
 
@@ -154,10 +147,10 @@ export function generate245Common(onixConversionConfiguration, valueInterface) {
         tag: '245',
         ind1,
         subfields: [
-          {code: 'a', value: `${processedTitle} :`},
-          {code: 'b', value: subtitle}
-        ]
-      }
+          { code: 'a', value: `${processedTitle} :` },
+          { code: 'b', value: subtitle },
+        ],
+      },
     ];
   }
 
@@ -165,10 +158,8 @@ export function generate245Common(onixConversionConfiguration, valueInterface) {
     {
       tag: '245',
       ind1,
-      subfields: [
-        {code: 'a', value: `${processedTitle}.`}
-      ]
-    }
+      subfields: [{ code: 'a', value: `${processedTitle}.` }],
+    },
   ];
 }
 
@@ -177,7 +168,7 @@ export function generate245Common(onixConversionConfiguration, valueInterface) {
  * @param {import('../../../types.js').OnixConversionConfiguration} _onixConversionConfiguration - configuration for ONIX->MARC21 conversion
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 246
-*/
+ */
 export function generate246Common(_onixConversionConfiguration, valueInterface) {
   /*
   Onix Codelists: List 15: Title type code
@@ -189,7 +180,7 @@ export function generate246Common(_onixConversionConfiguration, valueInterface) 
   */
 
   const validTitleTypes = ['11', '12', '13'];
-  const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter(titleDetail => {
+  const titleDetails = valueInterface.getValues('DescriptiveDetail', 'TitleDetail').filter((titleDetail) => {
     const hasValidTitleType = validTitleTypes.includes(getFirstValueInContext(titleDetail, 'TitleType'));
     const hasTitleElement = hasAttribute(titleDetail, 'TitleElement');
 
@@ -203,7 +194,7 @@ export function generate246Common(_onixConversionConfiguration, valueInterface) 
     return hasTitleText;
   });
 
-  return titleDetails.map(titleDetail => {
+  return titleDetails.map((titleDetail) => {
     const titleType = getFirstValueInContext(titleDetail, 'TitleType');
     const titleElement = getFirstValueInContext(titleDetail, 'TitleElement');
     const titleText = getFirstValueInContext(titleElement, 'TitleText');
@@ -230,9 +221,7 @@ export function generate246Common(_onixConversionConfiguration, valueInterface) 
       tag: '246',
       ind1,
       ind2,
-      subfields: [
-        {code: 'a', value: titleText}
-      ]
+      subfields: [{ code: 'a', value: titleText }],
     };
   });
 }
@@ -242,7 +231,7 @@ export function generate246Common(_onixConversionConfiguration, valueInterface) 
  * @param {import('../../../types.js').OnixConversionConfiguration} _onixConversionConfiguration - configuration for ONIX->MARC21 conversion
  * @param {import('../../../types.js').ValueInterface} valueInterface ValueInterface containing getValue/getValues functions
  * @returns {import('../../../types.js').DataField[]} Array containing field 250
-*/
+ */
 export function generate250Common(_onixConversionConfiguration, valueInterface) {
   const editionNr = valueInterface.getValue('DescriptiveDetail', 'EditionNumber');
 
@@ -253,8 +242,8 @@ export function generate250Common(_onixConversionConfiguration, valueInterface) 
   return [
     {
       tag: '250',
-      subfields: [{code: 'a', value: `${editionNr}. painos.`}]
-    }
+      subfields: [{ code: 'a', value: `${editionNr}. painos.` }],
+    },
   ];
 }
 
@@ -291,7 +280,7 @@ export function generate263Common(_onixConversionConfiguration, valueInterface) 
 
   const acceptedPublishingDates = publishingDates
     .map(parsePublishingDate)
-    .filter(publishingDate => acceptedPublishingDateRoles.includes(publishingDate.role) && publishingDate.value);
+    .filter((publishingDate) => acceptedPublishingDateRoles.includes(publishingDate.role) && publishingDate.value);
   const hasAcceptedPublishingDate = acceptedPublishingDates.length > 0;
 
   if (!notificationTypeIsSupported || !hasAcceptedPublishingDate) {
@@ -299,15 +288,15 @@ export function generate263Common(_onixConversionConfiguration, valueInterface) 
   }
 
   // Prioritize using last reprint date if it is available. Otherwise use first value of accepted publishing dates.
-  const publishingDate = acceptedPublishingDates.find(publishingDate => publishingDate.role === '12') || acceptedPublishingDates[0];
+  const publishingDate =
+    acceptedPublishingDates.find((publishingDate) => publishingDate.role === '12') || acceptedPublishingDates[0];
 
   return [
     {
       tag: '263',
-      subfields: [{code: 'a', value: publishingDate.value}]
-    }
+      subfields: [{ code: 'a', value: publishingDate.value }],
+    },
   ];
-
 
   /**
    * Helper function for getting publishing date value out of publishing date information
@@ -319,7 +308,7 @@ export function generate263Common(_onixConversionConfiguration, valueInterface) 
     const role = getFirstValueInContext(publishingDateInformation, 'PublishingDateRole');
 
     const dateValue = typeof date === 'object' && date._ ? date._ : typeof date === 'string' ? date : null;
-    return {role, value: dateValue};
+    return { role, value: dateValue };
   }
 }
 
@@ -330,7 +319,7 @@ export function generate263Common(_onixConversionConfiguration, valueInterface) 
  * @returns {import('../../../types.js').DataField[]} Array containing field 264
  */
 export function generate264Common(_onixConversionConfiguration, valueInterface) {
-  const [earliestPublishingDate = {year: null}] = getPublishingDates(valueInterface);
+  const [earliestPublishingDate = { year: null }] = getPublishingDates(valueInterface);
 
   const imprintNames = getImprintNames(valueInterface);
   const publisherNames = getPublisherNames(valueInterface);
@@ -359,7 +348,7 @@ export function generate264Common(_onixConversionConfiguration, valueInterface) 
 
     return {
       code: 'b',
-      value: `${subfieldBValue}${punctuation}`
+      value: `${subfieldBValue}${punctuation}`,
     };
   });
 
@@ -369,12 +358,14 @@ export function generate264Common(_onixConversionConfiguration, valueInterface) 
   }
 
   if (earliestPublishingDate.year) {
-    subfields.push({code: 'c', value: `${earliestPublishingDate.year}.`});
+    subfields.push({ code: 'c', value: `${earliestPublishingDate.year}.` });
   }
 
-  return [{
-    tag: '264',
-    ind2: '1',
-    subfields
-  }];
+  return [
+    {
+      tag: '264',
+      ind2: '1',
+      subfields,
+    },
+  ];
 }

@@ -1,6 +1,13 @@
-import {getFirstValueInContext, hasAttribute} from '../../../utils/data-utils.js';
-import {filterByFirstValue, getYsoSubjects, isComic, isDownloadableMp3, isEasyToReadEdition, isSimplifiedLanguageEdition} from '../../product-utils.js';
-import {ysoToSlm} from '../../record-utils.js';
+import { getFirstValueInContext, hasAttribute } from '../../../utils/data-utils.js';
+import {
+  filterByFirstValue,
+  getYsoSubjects,
+  isComic,
+  isDownloadableMp3,
+  isEasyToReadEdition,
+  isSimplifiedLanguageEdition,
+} from '../../product-utils.js';
+import { ysoToSlm } from '../../record-utils.js';
 
 /**
  * Generates 600 field for print and electronical records from NameAsSubject information.
@@ -11,20 +18,18 @@ import {ysoToSlm} from '../../record-utils.js';
 export function generate600Common(_onixConversionConfiguration, valueInterface) {
   const namesAsSubjects = valueInterface
     .getValues('DescriptiveDetail', 'NameAsSubject')
-    .filter(nameAsSubject => hasAttribute(nameAsSubject, 'PersonNameInverted'))
-    .map(nameAsSubject => getFirstValueInContext(nameAsSubject, 'PersonNameInverted'));
+    .filter((nameAsSubject) => hasAttribute(nameAsSubject, 'PersonNameInverted'))
+    .map((nameAsSubject) => getFirstValueInContext(nameAsSubject, 'PersonNameInverted'));
 
   if (namesAsSubjects.length === 0) {
     return [];
   }
 
-  return namesAsSubjects.map(nameAsSubject => ({
+  return namesAsSubjects.map((nameAsSubject) => ({
     tag: '600',
     ind1: '1',
     ind2: '4',
-    subfields: [
-      {code: 'a', value: nameAsSubject}
-    ]
+    subfields: [{ code: 'a', value: nameAsSubject }],
   }));
 }
 
@@ -51,15 +56,15 @@ export function generate650Common(onixConversionConfiguration, valueInterface) {
 
   // Note: subject words that are mapped to SLM terms in 655 are filtered here
   return ysoSubjects
-    .filter(subject => ysoToSlm(subject) === null)
-    .map(subject => ({
+    .filter((subject) => ysoToSlm(subject) === null)
+    .map((subject) => ({
       tag: '650',
       ind2: '7',
       subfields: [
-        {code: 'a', value: subject},
-        {code: '2', value: 'yso/fin'},
-        {code: '7', value: 'Ennakkotieto'}
-      ]
+        { code: 'a', value: subject },
+        { code: '2', value: 'yso/fin' },
+        { code: '7', value: 'Ennakkotieto' },
+      ],
     }));
 }
 
@@ -84,16 +89,20 @@ export function generate653Common(onixConversionConfiguration, valueInterface) {
     return [];
   }
 
-  const subjects = valueInterface.getValues('DescriptiveDetail', 'Subject')
-    .filter(subject => hasAttribute(subject, 'SubjectHeadingText') && hasAttribute(subject, 'SubjectSchemeIdentifier'))
-    .filter(subject => filterByFirstValue(subject, 'SubjectSchemeIdentifier', acceptedSubjectSchemeIdentifiers))
-    .map(subject => {
+  const subjects = valueInterface
+    .getValues('DescriptiveDetail', 'Subject')
+    .filter(
+      (subject) => hasAttribute(subject, 'SubjectHeadingText') && hasAttribute(subject, 'SubjectSchemeIdentifier'),
+    )
+    .filter((subject) => filterByFirstValue(subject, 'SubjectSchemeIdentifier', acceptedSubjectSchemeIdentifiers))
+    .map((subject) => {
       // Some subjects may actually contain multiple subjects delimited by ';'
       // Split these to array and flatten afterwards
       const subjectTexts = getFirstValueInContext(subject, 'SubjectHeadingText');
-      const res = subjectTexts.split(';')
-        .map(subjectText => subjectText.trim())
-        .filter(subjectText => subjectText.length > 0);
+      const res = subjectTexts
+        .split(';')
+        .map((subjectText) => subjectText.trim())
+        .filter((subjectText) => subjectText.length > 0);
 
       return res;
     })
@@ -101,16 +110,13 @@ export function generate653Common(onixConversionConfiguration, valueInterface) {
     .filter(filterOddSubjects);
 
   // Returns ten datafields at most in order to produce reasonably size records for prepublications
-  return subjects
-    .slice(0, 10)
-    .map(subject => ({
-      tag: '653',
-      subfields: [
-        {code: 'a', value: subject},
-        {code: '7', value: 'Ennakkotieto'}
-      ]
-    }));
-
+  return subjects.slice(0, 10).map((subject) => ({
+    tag: '653',
+    subfields: [
+      { code: 'a', value: subject },
+      { code: '7', value: 'Ennakkotieto' },
+    ],
+  }));
 
   /**
    * Filters subjects that seem somehow odd and therefore probably should not be included to record.
@@ -138,7 +144,6 @@ export function generate653Common(onixConversionConfiguration, valueInterface) {
  * @returns {import('../../../types.js').DataField[]} Array containing field 655
  */
 
-// eslint-disable-next-line max-lines-per-function
 export function generate655Common(onixConversionConfiguration, valueInterface) {
   /*
   Onix Codelists: List 27: Subject scheme identifier code
@@ -158,24 +163,24 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
 
   // YSO subjects which have match in SLM mapping are created as f655
   const ysoSubjects = getYsoSubjects(valueInterface);
-  const slmSubjects = ysoSubjects
-    .map(ysoSubject => ysoToSlm(ysoSubject))
-    .filter(slmSubject => slmSubject !== null);
+  const slmSubjects = ysoSubjects.map((ysoSubject) => ysoToSlm(ysoSubject)).filter((slmSubject) => slmSubject !== null);
 
-  const slmFields = slmSubjects.map(slmSubject => ({
+  const slmFields = slmSubjects.map((slmSubject) => ({
     tag: '655',
     ind2: '7',
     subfields: [
-      {code: 'a', value: slmSubject.value},
-      {code: '2', value: 'slm/fin'},
-      {code: '0', value: slmSubject.urn}
-    ]
+      { code: 'a', value: slmSubject.value },
+      { code: '2', value: 'slm/fin' },
+      { code: '0', value: slmSubject.urn },
+    ],
   }));
 
   const fields = audiobookFields.concat(comicFields, slmFields, smpFields, etrFields);
   const deduplicatedFields = fields.reduce((prev, next) => {
-    const previousSubfieldAValues = prev.map(({subfields}) => subfields.find(sf => sf.code === 'a').value);
-    const previousContainsSubject = previousSubfieldAValues.includes(next.subfields.find(sf => sf.code === 'a').value);
+    const previousSubfieldAValues = prev.map(({ subfields }) => subfields.find((sf) => sf.code === 'a').value);
+    const previousContainsSubject = previousSubfieldAValues.includes(
+      next.subfields.find((sf) => sf.code === 'a').value,
+    );
 
     if (previousContainsSubject) {
       return prev;
@@ -186,7 +191,6 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
 
   return deduplicatedFields;
 
-
   // Getter for audiobook f655
   function getAudiobookFields() {
     return [
@@ -194,21 +198,21 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'äänikirjat'},
-          {code: '2', value: 'slm/fin'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s579'},
-          {code: '9', value: 'FENNI<KEEP>'}
-        ]
+          { code: 'a', value: 'äänikirjat' },
+          { code: '2', value: 'slm/fin' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s579' },
+          { code: '9', value: 'FENNI<KEEP>' },
+        ],
       },
       {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'ljudböcker'},
-          {code: '2', value: 'slm/swe'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s579'}
-        ]
-      }
+          { code: 'a', value: 'ljudböcker' },
+          { code: '2', value: 'slm/swe' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s579' },
+        ],
+      },
     ];
   }
 
@@ -219,20 +223,20 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'sarjakuvat'},
-          {code: '2', value: 'slm/fin'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s356'}
-        ]
+          { code: 'a', value: 'sarjakuvat' },
+          { code: '2', value: 'slm/fin' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s356' },
+        ],
       },
       {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'tecknade serier'},
-          {code: '2', value: 'slm/swe'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s356'}
-        ]
-      }
+          { code: 'a', value: 'tecknade serier' },
+          { code: '2', value: 'slm/swe' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s356' },
+        ],
+      },
     ];
   }
 
@@ -242,21 +246,21 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'selkokirjat'},
-          {code: '2', value: 'slm/fin'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s686'},
-          {code: '9', value: 'FENNI<KEEP>'}
-        ]
+          { code: 'a', value: 'selkokirjat' },
+          { code: '2', value: 'slm/fin' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s686' },
+          { code: '9', value: 'FENNI<KEEP>' },
+        ],
       },
       {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'böcker på lätt språk'},
-          {code: '2', value: 'slm/swe'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s686'}
-        ]
-      }
+          { code: 'a', value: 'böcker på lätt språk' },
+          { code: '2', value: 'slm/swe' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s686' },
+        ],
+      },
     ];
   }
 
@@ -266,23 +270,21 @@ export function generate655Common(onixConversionConfiguration, valueInterface) {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'helppolukuiset kirjat'},
-          {code: '2', value: 'slm/fin'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s855'},
-          {code: '9', value: 'FENNI<KEEP>'}
-        ]
+          { code: 'a', value: 'helppolukuiset kirjat' },
+          { code: '2', value: 'slm/fin' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s855' },
+          { code: '9', value: 'FENNI<KEEP>' },
+        ],
       },
       {
         tag: '655',
         ind2: '7',
         subfields: [
-          {code: 'a', value: 'lättlästa böcker'},
-          {code: '2', value: 'slm/swe'},
-          {code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s855'}
-        ]
-      }
+          { code: 'a', value: 'lättlästa böcker' },
+          { code: '2', value: 'slm/swe' },
+          { code: '0', value: 'http://urn.fi/URN:NBN:fi:au:slm:s855' },
+        ],
+      },
     ];
   }
 }
-
-

@@ -7,7 +7,7 @@ import {
   AccessRights,
   EndingPunctuation,
   Punctuation,
-  RemoveDuplicateDataFields
+  RemoveDuplicateDataFields,
 } from '@natlibfi/marc-record-validators-melinda';
 
 import ValidationError from '../errors/ValidationError.js';
@@ -16,23 +16,23 @@ import ValidationError from '../errors/ValidationError.js';
  * Generate validation pipeline for MARC-records produced by ONIX transformation based on the given configuration.
  * @param {import('../types.js').MarcRecordValidatorConfiguration} marcRecordValidatorConfiguration - NARC record validation configuration
  * @returns {Function} Async function taking MARC record as input
-*/
+ */
 export default (marcRecordValidatorConfiguration) => {
   validateMarcRecordValidatorConfiguration(marcRecordValidatorConfiguration);
-  const {isLegalDeposit, fix, validateFixes} = marcRecordValidatorConfiguration;
+  const { isLegalDeposit, fix, validateFixes } = marcRecordValidatorConfiguration;
 
   const validators = [
-    IsbnIssn({hyphenateISBN: true}),
+    IsbnIssn({ hyphenateISBN: true }),
     IndicatorFixes(),
     // Note: if f520 generator is to be applied, this needs to be removed while enabling field generator for record
     FieldExclusion([
       {
-        tag: /^520$/u
-      }
+        tag: /^520$/u,
+      },
     ]),
     EndingPunctuation(),
     Punctuation(),
-    RemoveDuplicateDataFields()
+    RemoveDuplicateDataFields(),
   ];
 
   // Add URN and access rights validation for legal deposit entries
@@ -45,11 +45,16 @@ export default (marcRecordValidatorConfiguration) => {
   const validatorFunction = validateFactory(validators);
 
   return async (record, commonErrorPayload) => {
-    const result = await validatorFunction(record, {fix, validateFixes});
+    const result = await validatorFunction(record, { fix, validateFixes });
 
     if (result.valid === false) {
-      const failMessages = result.report.filter(report => report.state === 'invalid').map(report => report.description);
-      throw new ValidationError(commonErrorPayload, `Validating transformed record failed with following messages: ${JSON.stringify(failMessages)}`);
+      const failMessages = result.report
+        .filter((report) => report.state === 'invalid')
+        .map((report) => report.description);
+      throw new ValidationError(
+        commonErrorPayload,
+        `Validating transformed record failed with following messages: ${JSON.stringify(failMessages)}`,
+      );
     }
 
     return result.record.toObject();
@@ -62,10 +67,12 @@ export default (marcRecordValidatorConfiguration) => {
  * @returns {boolean} true if configuration is valid, otherwise will throw an Error
  */
 export function validateMarcRecordValidatorConfiguration(marcRecordValidatorConfiguration) {
-  const {isLegalDeposit, fix, validateFixes} = marcRecordValidatorConfiguration;
+  const { isLegalDeposit, fix, validateFixes } = marcRecordValidatorConfiguration;
 
   if (typeof isLegalDeposit !== 'boolean') {
-    throw new Error('marcRecordValidatorConfiguration.isLegalDeposit does not have boolean value available which is mandatory');
+    throw new Error(
+      'marcRecordValidatorConfiguration.isLegalDeposit does not have boolean value available which is mandatory',
+    );
   }
 
   if (typeof fix !== 'boolean') {
@@ -73,7 +80,9 @@ export function validateMarcRecordValidatorConfiguration(marcRecordValidatorConf
   }
 
   if (typeof validateFixes !== 'boolean') {
-    throw new Error('marcRecordValidatorConfiguration.validateFixes does not have boolean value available which is mandatory');
+    throw new Error(
+      'marcRecordValidatorConfiguration.validateFixes does not have boolean value available which is mandatory',
+    );
   }
 
   return true;
