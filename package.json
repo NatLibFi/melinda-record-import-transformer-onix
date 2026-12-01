@@ -19,45 +19,39 @@
   "main": "./dist/index.js",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "scripts": {
-    "build": "esbuild \"src/**/*.js\" --sourcemap --platform=node --outdir=dist",
-    "start": "node dist/index.js",
+    "start": "node src/index.js",
     "start:dev": "node src/index.js",
-    "cli": "node dist/cli.js",
-    "cli:dotenv": "npm run build && node -r dotenv/config dist/cli.js",
+    "cli": "node src/cli.js",
+    "cli:dotenv": "npm run build && dotenv run -- node src/cli.js",
     "lint": "eslint ./src",
     "lint:dev": "eslint ./src --fix",
     "test": "npm run test:base",
-    "test:baseopts": "cross-env DOTENV_CONFIG_PATH=.env.test node -r dotenv/config --test \"src/**/*.test.js\" --experimental-test-coverage --test-reporter=spec",
-    "test:base": "npm run test:baseopts -- --test-force-exit",
-    "test:kb": "DOTENV_CONFIG_PATH=.env.test node -r dotenv/config --test --test-force-exit",
-    "dev": "DOTENV_CONFIG_PATH=.env.test node -r dotenv/config --test --watch",
-    "dev:only": "DOTENV_CONFIG_PATH=.env.test node -r dotenv/config --test --test-only --watch",
-    "dev:debug": "cross-env DEBUG=@natlibfi/* npm run watch:test"
+    "test:base": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --test-force-exit --test-reporter=spec",
+    "test:kb": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --test-force-exit",
+    "dev": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --watch"
   },
   "dependencies": {
-    "@natlibfi/marc-record": "^10.0.1",
-    "@natlibfi/marc-record-validate": "^9.0.0",
-    "@natlibfi/marc-record-validators-melinda": "^12.0.7",
-    "@natlibfi/melinda-backend-commons": "^3.0.2",
-    "@natlibfi/melinda-commons": "^14.0.2",
-    "@natlibfi/melinda-record-import-commons": "^13.0.3",
-    "amqplib": "^0.10.9",
-    "isbn3": "^2.0.5",
+    "@natlibfi/marc-record": "^11.0.3",
+    "@natlibfi/marc-record-validate": "^9.0.2",
+    "@natlibfi/marc-record-validators-melinda": "^13.0.7",
+    "@natlibfi/melinda-commons": "^16.0.0",
+    "@natlibfi/melinda-record-import-commons": "^14.0.0",
+    "amqplib": "^2.4.1",
+    "isbn3": "^2.0.13",
     "languagedetect": "^2.0.0",
     "luxon": "^3.7.2",
     "xml-flow": "^1.0.4",
     "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "@natlibfi/fixugen": "^3.0.0",
-    "@natlibfi/fixura": "^4.0.0",
-    "cross-env": "^10.0.0",
-    "dotenv": "^17.2.4",
-    "esbuild": "^0.25.9",
-    "eslint": "^9.37.0"
+    "@natlibfi/fixugen": "^4.0.1",
+    "@natlibfi/fixura": "^5.1.1",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^9.39.1"
   },
   "overrides": {
     "nanoid": "^3.3.8"
