@@ -51,7 +51,6 @@
   "devDependencies": {
     "@natlibfi/fixugen": "^4.0.1",
     "@natlibfi/fixura": "^5.1.1",
-    "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "eslint": "^9.39.1",
     "eslint-plugin-perfectionist": "^5.14.0",
