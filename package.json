@@ -31,7 +31,10 @@
     "test": "npm run test:base",
     "test:base": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --test-force-exit --test-reporter=spec",
     "test:kb": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --test-force-exit",
-    "dev": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --watch"
+    "dev": "dotenv run -f .env.test -- node --test \"src/**/*.test.js\" --watch",
+    "prettify:src": "prettier --write \"./src/**/*.js\"",
+    "prettify:test-fixtures": "prettier --write \"./test-fixtures/**/*.json\"",
+    "prepare-commit": "npm run test && npm run prettify:src && npm run prettify:test-fixtures"
   },
   "dependencies": {
     "@natlibfi/marc-record": "^11.0.3",
@@ -51,7 +54,9 @@
     "@natlibfi/fixura": "^5.1.1",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
-    "eslint": "^9.39.1"
+    "eslint": "^9.39.1",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "prettier": "^3.10.1"
   },
   "overrides": {
     "nanoid": "^3.3.8"
