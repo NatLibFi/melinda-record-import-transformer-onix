@@ -3,6 +3,6 @@
   "onixConversionConfiguration": {
     "languageSanityCheck": true
   },
-  "expectedValue": [{"tag": "008", "value": "250101s||||    xx |||||o||||||||||||||||"}],
+  "expectedValue": [{ "tag": "008", "value": "250101s||||    xx |||||o||||||||||||||||" }],
   "only": false
 }

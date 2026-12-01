@@ -337,9 +337,7 @@
   {
     "failed": true,
     "title": "Esimerkkinimeke",
-    "standardIdentifiers": [
-      "978-951-51-7470-3"
-    ],
+    "standardIdentifiers": ["978-951-51-7470-3"],
     "message": "Record has already been processed once within the current process (not allowing duplicates)."
   }
 ]

@@ -2,14 +2,10 @@
   "description": "Duplicate record will emit failed record",
   "transformationPipelineConfig": {
     "filterConfiguration": {
-      "applyFilters": [
-        "filterByProductForm"
-      ],
+      "applyFilters": ["filterByProductForm"],
       "settings": {
         "filterByProductForm": {
-          "allowRecordTypes": [
-            "electronic"
-          ]
+          "allowRecordTypes": ["electronic"]
         }
       }
     },

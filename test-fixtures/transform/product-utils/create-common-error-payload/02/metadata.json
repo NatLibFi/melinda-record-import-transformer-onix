@@ -1,5 +1,5 @@
 {
   "description": "Properly handles empty Product",
-  "expectedValue": {"title": "", "standardIdentifiers": []},
+  "expectedValue": { "title": "", "standardIdentifiers": [] },
   "only": false
 }
