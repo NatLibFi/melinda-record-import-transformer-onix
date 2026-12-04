@@ -341,7 +341,8 @@ export function generate341Electronic(onixConversionConfiguration, valueInterfac
     return prev.concat(next);
   }, []);
 
-  // Add $7 for all fields that contain more than two subfields
+  // Simplified calculation-based logic for the following rule:
+  // - Add $7 if record contains publisher-originated accessibility claims instead of the default $a + $2
   deduplicatedFields.forEach((f) => {
     if (f.subfields.length > 2) {
       f.subfields.push({ code: '7', value: '(dpeaa)kustantaja' });
