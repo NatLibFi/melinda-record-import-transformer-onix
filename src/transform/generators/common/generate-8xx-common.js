@@ -1,9 +1,9 @@
-import {createHash} from 'crypto';
+import { createHash } from 'crypto';
 
-import {DateTime} from 'luxon';
+import { MarcRecord } from '@natlibfi/marc-record';
+import { DateTime } from 'luxon';
 
-import {clone} from '@natlibfi/melinda-commons';
-import {MarcRecord} from '@natlibfi/marc-record';
+import { clone } from '../../../utils/misc-utils.js';
 
 /**
  * Generates 884 field for print and electronical records. Field contains hash value calculated from the given marc record.
@@ -14,7 +14,7 @@ import {MarcRecord} from '@natlibfi/marc-record';
  */
 
 export function generate884Common(onixConversionConfiguration, marcRecord) {
-  const {pseudonym} = onixConversionConfiguration;
+  const { pseudonym } = onixConversionConfiguration;
 
   if (!pseudonym) {
     return [];
@@ -23,7 +23,7 @@ export function generate884Common(onixConversionConfiguration, marcRecord) {
   // Create new marc record object from cloned object
   // Note field validation is set to false on purpose
   const recordCopyObject = clone(marcRecord);
-  const recordCopy = new MarcRecord(recordCopyObject, {fields: false});
+  const recordCopy = new MarcRecord(recordCopyObject, { fields: false });
 
   // Normalize f008 creation date so that hash comparison is not date dependent
   // Field creation is allowed also if f008 is not defined: then no normalization is just not done
@@ -32,7 +32,7 @@ export function generate884Common(onixConversionConfiguration, marcRecord) {
   if (f008) {
     const normalizedF008 = {
       tag: f008.tag,
-      value: `000000${f008.value.substring(6)}`
+      value: `000000${f008.value.substring(6)}`,
     };
     recordCopy.insertField(normalizedF008);
   }
@@ -44,12 +44,12 @@ export function generate884Common(onixConversionConfiguration, marcRecord) {
     {
       tag: '884',
       subfields: [
-        {code: 'a', value: 'ONIX3 to MARC transformation'},
-        {code: 'g', value: DateTime.now().toFormat('yyyyMMdd')},
-        {code: 'k', value: `${pseudonym}:${hash}`},
-        {code: 'q', value: 'FI-NL'},
-        {code: '5', value: 'MELINDA'}
-      ]
-    }
+        { code: 'a', value: 'ONIX3 to MARC transformation' },
+        { code: 'g', value: DateTime.now().toFormat('yyyyMMdd') },
+        { code: 'k', value: `${pseudonym}:${hash}` },
+        { code: 'q', value: 'FI-NL' },
+        { code: '5', value: 'MELINDA' },
+      ],
+    },
   ];
 }

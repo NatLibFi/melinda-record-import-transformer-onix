@@ -4,5 +4,3 @@ coverage
 dist
 .nyc_output
 .env
-package-lock.json
-testing.txt

@@ -1,15 +1,15 @@
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
 
-import createFilterPipeline from './filter-product.js';
-import {createValueInterface} from '../utils/data-utils.js';
-import {readProduct} from '../utils/test-utils.js';
-import {createCommonErrorPayload} from './product-utils.js';
+import { createValueInterface } from '../utils/data-utils.js';
+import { readProduct } from '../utils/test-utils.js';
+import { createCommonErrorPayload } from './product-utils.js';
 
 import FilterError from '../errors/FilterError.js';
+import createFilterPipeline from './filter-product.js';
 
 // Run tests
 filterProductTests();
@@ -23,20 +23,24 @@ function filterProductTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, filterConfiguration, expectedError, expectedFilterError, haltPipeline}) {
+  async function callback({ getFixture, filterConfiguration, expectedError, expectedFilterError, haltPipeline }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
     const commonErrorPayload = createCommonErrorPayload(valueInterface);
 
     // When expecting configuration error
     if (expectedError) {
-      assert.equal(haltPipeline, true, 'When expecting filter pipeline initialization error, you must expect haltPipeline to be true');
+      assert.equal(
+        haltPipeline,
+        true,
+        'When expecting filter pipeline initialization error, you must expect haltPipeline to be true',
+      );
       assert.throws(() => createFilterPipeline(filterConfiguration), new Error(expectedError));
       return;
     }
@@ -50,7 +54,10 @@ function filterProductTests() {
     }
 
     if (expectedFilterError && !haltPipeline) {
-      assert.throws(() => filterRecord(valueInterface, commonErrorPayload), new FilterError(commonErrorPayload, expectedFilterError));
+      assert.throws(
+        () => filterRecord(valueInterface, commonErrorPayload),
+        new FilterError(commonErrorPayload, expectedFilterError),
+      );
       return;
     }
 

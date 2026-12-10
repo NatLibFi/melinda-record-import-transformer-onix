@@ -1,54 +1,51 @@
-// Eslint configuration object for src
-const configSrc = {
-  files: [
-    "src/**/*"
-  ],
-  linterOptions: {
-    reportUnusedDisableDirectives: true,
-  },
-  rules: {
-    "quotes": ["error", "single"],
-    "semi": "error",
-    "no-console": "warn",
-    "eqeqeq": ["error", "always"],
-    "no-const-assign": "error",
-    "max-depth": ["warn", 4],
-    "max-lines": ["warn", 500],
-    "max-lines-per-function": ["warn", {"max": 100}],
-    "no-else-return": ["error", {allowElseIf: false}],
-    "no-plusplus": [
-      "error",
-      {
-        "allowForLoopAfterthoughts": true
-      }
-    ],
-    "array-callback-return": [
-      "error",
-      {
-        "checkForEach": false
-      }
-    ],
-    "no-unused-vars": [
-      "error",
-      {
-        "argsIgnorePattern": "next"
-      }
-    ],
-    "no-warning-comments": "off"
-  }
-};
-
-// Eslint configuration object for globally ignoring .js files
-// - ignore all files that start with a dot
-// - ignore all files inside directories named 'dist'
-const configIgnores = {
-  ignores: [
-    "**/.*",
-    "**/dist/"
-  ]
-};
+import eslint from "@eslint/js";
+import perfectionist from "eslint-plugin-perfectionist";
+import globals from "globals";
 
 export default [
-  configSrc,
-  configIgnores
+  {
+    ignores: ["node_modules"],
+  },
+  eslint.configs.recommended,
+  {
+    plugins: {
+      perfectionist,
+    },
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      semi: ["error", "always"],
+      quotes: ["error", "single"],
+      "no-console": "error",
+      "perfectionist/sort-imports": [
+        "error",
+        {
+          type: "alphabetical",
+          customGroups: [
+            {
+              groupName: "shared-constants",
+              elementNamePattern: ["constants"],
+            },
+            {
+              groupName: "shared-utils",
+              elementNamePattern: ["utils"],
+            },
+          ],
+          groups: [
+            ["type-external"],
+            ["builtin"],
+            ["external"],
+            ["shared-constants"],
+            ["shared-utils"],
+            ["parent", "sibling"],
+            ["named-type-parent", "named-type-sibling"],
+          ],
+          newlinesBetween: 1,
+        },
+      ],
+    },
+  },
 ];

@@ -1,4 +1,4 @@
-import {DateTime} from 'luxon';
+import { DateTime } from 'luxon';
 import winston from 'winston';
 
 // Logger is a singleton (see e.g., https://refactoring.guru/design-patterns/singleton)
@@ -10,7 +10,11 @@ let APPLICATION_LOGGER;
  * @returns {Object} instance of winston.Logger
  */
 export function createApplicationLogger(logLevel = 'info') {
-  APPLICATION_LOGGER = winston.createLogger({...createLoggerOptions(logLevel)});
+  // Avoid re-creating if singleton already exists
+  if (!APPLICATION_LOGGER) {
+    APPLICATION_LOGGER = winston.createLogger({ ...createLoggerOptions(logLevel) });
+  }
+
   return APPLICATION_LOGGER;
 }
 
@@ -39,16 +43,16 @@ export function resetApplicationLogger() {
  * @returns {Object} object containing winston logger options
  */
 function createLoggerOptions(logLevel = 'info') {
-  const timestamp = winston.format((info) => ({...info, timestamp: DateTime.now().toISO()}));
+  const timestamp = winston.format((info) => ({ ...info, timestamp: DateTime.now().toISO() }));
 
   return {
     format: winston.format.combine(timestamp(), winston.format.printf(formatMessage)),
     transports: [
       new winston.transports.Console({
         level: logLevel,
-        silent: logLevel === 'silent'
-      })
-    ]
+        silent: logLevel === 'silent',
+      }),
+    ],
   };
 }
 

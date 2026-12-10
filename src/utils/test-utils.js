@@ -1,13 +1,12 @@
 import assert from 'node:assert';
-import {Readable} from 'node:stream';
+import { Readable } from 'node:stream';
 
-import xmlFlow from 'xml-flow';
-import {Settings} from 'luxon';
-
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
+import { Settings } from 'luxon';
+import xmlFlow from 'xml-flow';
 
-import {convertXml, createValueInterface} from './data-utils.js';
+import { convertXml, createValueInterface } from './data-utils.js';
 
 /**
  * Simulate transformer readableStream for reading product input.
@@ -24,14 +23,14 @@ export async function readProduct(inputStream) {
       normalize: false,
       preserveMarkup: xmlFlow.ALWAYS,
       simplifyNodes: false,
-      useArrays: xmlFlow.ALWAYS
+      useArrays: xmlFlow.ALWAYS,
     })
-      .on('tag:Product', async xmlElement => {
+      .on('tag:Product', async (xmlElement) => {
         productFound = true;
         const product = await convertXml(xmlElement);
         resolve(product);
       })
-      .on('error', error => reject(`Error occurred during stream read of XML input: ${error}`))
+      .on('error', (error) => reject(`Error occurred during stream read of XML input: ${error}`))
       .on('end', () => {
         if (!productFound) {
           reject('Could not find Product in given input.');
@@ -48,14 +47,14 @@ export function generateFieldGeneratorTest(fixturePath, fieldGeneratorFunction) 
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
-    }
+      failWhenNotFound: true,
+    },
   });
 
-  async function callback({getFixture, onixConversionConfiguration, expectedError}) {
+  async function callback({ getFixture, onixConversionConfiguration, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {
@@ -79,19 +78,19 @@ export function generateControlFieldGeneratorTest(fixturePath, fieldGeneratorFun
     useMetadataFile: true,
     fixura: {
       reader: READERS.TEXT,
-      failWhenNotFound: true
+      failWhenNotFound: true,
     },
     hooks: {
       beforeEach: () => {
         Settings.now = () => new Date(2025, 0, 1, 12);
-      }
-    }
+      },
+    },
   });
 
-  async function callback({getFixture, onixConversionConfiguration, expectedValue, expectedError}) {
+  async function callback({ getFixture, onixConversionConfiguration, expectedValue, expectedError }) {
     const inputRecord = getFixture('input.xml');
     const inputStream = Readable.from(inputRecord);
-    const {Product: product} = await readProduct(inputStream);
+    const { Product: product } = await readProduct(inputStream);
     const valueInterface = createValueInterface(product);
 
     if (expectedError) {

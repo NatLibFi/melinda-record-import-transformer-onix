@@ -1,8 +1,24 @@
-import {generateControlFieldGeneratorTest} from '../../../utils/test-utils.js';
+import { generateControlFieldGeneratorTest } from '../../../utils/test-utils.js';
 
-import {generate006Electronic, generate007Electronic, generate008Electronic, generateLeaderElectronic} from './generate-electronic-control-fields.js';
+import {
+  generate006Electronic,
+  generate007Electronic,
+  generate008Electronic,
+  generateLeaderElectronic,
+} from './generate-electronic-control-fields.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'electronic', 'generate-electronic-control-fields'];
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'electronic',
+  'generate-electronic-control-fields',
+];
 
 generateControlFieldGeneratorTest(testFixtureRootPath.concat('generate-leader-electronic'), generateLeaderElectronic);
 generateControlFieldGeneratorTest(testFixtureRootPath.concat('generate-006-electronic'), generate006Electronic);

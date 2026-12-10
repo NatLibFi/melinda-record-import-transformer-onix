@@ -1,15 +1,15 @@
 export const RECORD_TYPES = {
   PRINT: 'print',
-  ELECTRONIC: 'electronic'
+  ELECTRONIC: 'electronic',
 };
 
 export const ELECTRONIC_TEXT_FORMATS = {
   EPUB: 'EPUB',
-  PDF: 'PDF'
+  PDF: 'PDF',
 };
 
 export const ELECTRONIC_AUDIO_FORMATS = {
-  MP3: 'MP3'
+  MP3: 'MP3',
 };
 
 /*
@@ -48,7 +48,7 @@ export const ONIX_PRODUCT_FORMS = Object.freeze({
   PRINT: ONIX_PRODUCT_FORMS_PRINT,
   ELECTRONIC: ONIX_PRODUCT_FORMS_ELECTRONIC,
   ONLINE_AUDIO: ONIX_PRODUCT_FORMS_ONLINE_AUDIO,
-  ONLINE_TEXT: ONIX_PRODUCT_FORMS_ONLINE_TEXT
+  ONLINE_TEXT: ONIX_PRODUCT_FORMS_ONLINE_TEXT,
 });
 
 /*
@@ -62,7 +62,7 @@ E107 | PDF
 export const ONIX_PRODUCT_FORM_DETAILS = {
   MP3: 'A103',
   EPUB: 'E101',
-  PDF: 'E107'
+  PDF: 'E107',
 };
 
 /*
@@ -90,11 +90,10 @@ https://ns.editeur.org/onix/en/24
 export const EXTENT_UNITS = {
   PAGES: '03',
   HOURS_MINUTES: '15',
-  HOURS_MINUTES_SECONDS: '16'
+  HOURS_MINUTES_SECONDS: '16',
 };
 
 export const EXTENT_TYPES_PAGE_COUNT = [EXTENT_TYPES.MAIN_CONTENT_PAGE_COUNT, EXTENT_TYPES.NUMBER_OF_PAGES_DIGITAL];
-
 
 /*
 Onix Codelists: List 17: Contributor role code

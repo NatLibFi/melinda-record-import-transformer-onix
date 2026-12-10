@@ -1,14 +1,13 @@
 import assert from 'node:assert';
 
-import {READERS} from '@natlibfi/fixura';
 import generateTests from '@natlibfi/fixugen';
+import { READERS } from '@natlibfi/fixura';
 
-import createValidatorPipeline from './validate-record.js';
 import ValidationError from '../errors/ValidationError.js';
+import createValidatorPipeline from './validate-record.js';
 
 // Run tests
 generateValidateRecordTests();
-
 
 // Test definitions
 function generateValidateRecordTests() {
@@ -19,17 +18,27 @@ function generateValidateRecordTests() {
     useMetadataFile: true,
     fixura: {
       reader: READERS.JSON,
-      failWhenNotFound: false // false is used as halting errors do not produce output
-    }
+      failWhenNotFound: false, // false is used as halting errors do not produce output
+    },
   });
 
-  async function callback({getFixture, marcRecordValidatorConfiguration, expectedError, expectedValidationError, haltPipeline}) {
+  async function callback({
+    getFixture,
+    marcRecordValidatorConfiguration,
+    expectedError,
+    expectedValidationError,
+    haltPipeline,
+  }) {
     const inputRecord = getFixture('input.json');
     const expectedResult = getFixture('output.json');
 
     // When expecting configuration error
     if (expectedError) {
-      assert.equal(haltPipeline, true, 'When expecting validation pipeline initialization error, you must expect haltPipeline to be true');
+      assert.equal(
+        haltPipeline,
+        true,
+        'When expecting validation pipeline initialization error, you must expect haltPipeline to be true',
+      );
       assert.throws(() => createValidatorPipeline(marcRecordValidatorConfiguration), new Error(expectedError));
       return;
     }
@@ -38,8 +47,11 @@ function generateValidateRecordTests() {
 
     // When expecting validation process to throw validation error
     if (expectedValidationError) {
-      const commonErrorPayload = {title: '', standardIdentifiers: []}; // Use hardcoded for this purpose as it's not trivial to create it from json input
-      assert.rejects(async () => await validateRecord(inputRecord, commonErrorPayload), new ValidationError(commonErrorPayload, expectedValidationError));
+      const commonErrorPayload = { title: '', standardIdentifiers: [] }; // Use hardcoded for this purpose as it's not trivial to create it from json input
+      assert.rejects(
+        async () => await validateRecord(inputRecord, commonErrorPayload),
+        new ValidationError(commonErrorPayload, expectedValidationError),
+      );
       return;
     }
 

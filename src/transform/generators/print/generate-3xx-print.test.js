@@ -1,4 +1,5 @@
-import {generateFieldGeneratorTest} from '../../../utils/test-utils.js';
+import { generateFieldGeneratorTest } from '../../../utils/test-utils.js';
+
 import {
   generate300Print,
   generate336Print,
@@ -7,7 +8,18 @@ import {
   // generate341Print DEPRECATED 2026-02-11
 } from './generate-3xx-print.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'print', 'generate-3xx-print'];
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'print',
+  'generate-3xx-print',
+];
 
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-300-print'), generate300Print);
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-336-print'), generate336Print);

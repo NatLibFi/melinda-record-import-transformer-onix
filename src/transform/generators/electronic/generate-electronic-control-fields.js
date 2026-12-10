@@ -1,7 +1,13 @@
-import {DateTime} from 'luxon';
+import { DateTime } from 'luxon';
 
-import {getPublishingDates, hasIllustrations, isAudio, isComic, isText} from '../../product-utils.js';
-import {getF008AudioGenre, getF008BookGenre, getF008Language, getF008PublicationCountry, getF008TargetAudience} from '../../record-utils.js';
+import { getPublishingDates, hasIllustrations, isAudio, isComic, isText } from '../../product-utils.js';
+import {
+  getF008AudioGenre,
+  getF008BookGenre,
+  getF008Language,
+  getF008PublicationCountry,
+  getF008TargetAudience,
+} from '../../record-utils.js';
 
 /**
  * Generate Leader field for record of electronical type.
@@ -39,7 +45,7 @@ export function generate006Electronic(_onixConversionConfiguration, valueInterfa
 
   const fileType = audio ? 'h' : 'd';
 
-  return [{tag: '006', value: `m|||||o||${fileType}||||||||`}];
+  return [{ tag: '006', value: `m|||||o||${fileType}||||||||` }];
 }
 
 /**
@@ -58,12 +64,12 @@ export function generate007Electronic(_onixConversionConfiguration, valueInterfa
 
   if (audio) {
     return [
-      {tag: '007', value: 'sr|uunnnnnuneu'},
-      {tag: '007', value: 'cr|nnannnuuuuu'}
+      { tag: '007', value: 'sr|uunnnnnuneu' },
+      { tag: '007', value: 'cr|nnannnuuuuu' },
     ];
   }
 
-  return [{tag: '007', value: 'cr||||||||||||'}];
+  return [{ tag: '007', value: 'cr||||||||||||' }];
 }
 
 /**
@@ -79,7 +85,7 @@ export function generate008Electronic(onixConversionConfiguration, valueInterfac
   // Shared for BK/MU
   const date = DateTime.now().toFormat('yyMMdd'); // 00-05
   const publicationDateType = 's'; // 06
-  const [earliestPublishingDate = {year: '||||'}] = getPublishingDates(valueInterface); // 07-10
+  const [earliestPublishingDate = { year: '||||' }] = getPublishingDates(valueInterface); // 07-10
   const publicationYear2 = '    '; // 11-14
   const publicationCountry = getF008PublicationCountry(valueInterface); // 15-17
   const targetAudience = getF008TargetAudience(valueInterface); // 22
@@ -94,5 +100,5 @@ export function generate008Electronic(onixConversionConfiguration, valueInterfac
 
   const value = `${date}${publicationDateType}${earliestPublishingDate.year}${publicationYear2}${publicationCountry} ${illustrations}${targetAudience}${typeOfPublication}${content}||${audioSubjectSchemeName}|${bkSubjectSchemeName}|${language}||`;
 
-  return [{tag: '008', value}];
+  return [{ tag: '008', value }];
 }

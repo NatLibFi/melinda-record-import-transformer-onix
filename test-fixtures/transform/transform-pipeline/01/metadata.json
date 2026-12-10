@@ -2,14 +2,10 @@
   "description": "Pipeline succeeds on converting valid record with valid configuration",
   "transformationPipelineConfig": {
     "filterConfiguration": {
-      "applyFilters": [
-        "filterByProductForm"
-      ],
+      "applyFilters": ["filterByProductForm"],
       "settings": {
         "filterByProductForm": {
-          "allowRecordTypes": [
-            "electronic"
-          ]
+          "allowRecordTypes": ["electronic"]
         }
       }
     },

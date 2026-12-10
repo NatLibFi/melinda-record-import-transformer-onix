@@ -1,8 +1,28 @@
-import {generateFieldGeneratorTest} from '../../../utils/test-utils.js';
+import { generateFieldGeneratorTest } from '../../../utils/test-utils.js';
 
-import {generate300Electronic, generate306Electronic, generate336Electronic, generate337Electronic, generate338Electronic, generate341Electronic, generate344Electronic, generate347Electronic} from './generate-3xx-electronic.js';
+import {
+  generate300Electronic,
+  generate306Electronic,
+  generate336Electronic,
+  generate337Electronic,
+  generate338Electronic,
+  generate341Electronic,
+  generate344Electronic,
+  generate347Electronic,
+} from './generate-3xx-electronic.js';
 
-const testFixtureRootPath = [import.meta.dirname, '..', '..', '..', '..', 'test-fixtures', 'transform', 'generators', 'electronic', 'generate-3xx-electronic'];
+const testFixtureRootPath = [
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'test-fixtures',
+  'transform',
+  'generators',
+  'electronic',
+  'generate-3xx-electronic',
+];
 
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-300-electronic'), generate300Electronic);
 generateFieldGeneratorTest(testFixtureRootPath.concat('generate-306-electronic'), generate306Electronic);
